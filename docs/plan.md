@@ -1,0 +1,27 @@
+# Plan
+
+Answer each of these, in your own words.
+
+- **How did you break the work into sessions?**
+  The project is split into 6 structured sessions targeting ~2 hours each (~12 hours total), plus a final deployment/verification buffer:
+  - **Session 1 (3 Dec):** Assignment review, project scaffolding, Python `venv` & Flask config, MySQL schema design, initial `docs/`, and Git setup.
+  - **Session 2 (4 Dec):** Auth & RBAC (`users`, bcrypt, JWT, manager/contractor decorators), login UI, and unit CRUD + archive/restore.
+  - **Session 3 (5 Dec):** Monthly rent recording, full/underpaid/overpaid classification, transaction-safe bulk rent import, CSV rent roll export, and rent edge-case tests.
+  - **Session 4 (6 Dec):** Maintenance requests (create, edit description/priority), lifecycle state machine, many-to-many contractor assignments, and immutable `maintenance_history`.
+  - **Session 5 (7 Dec):** Server-side request search/filter/sort/pagination, dashboard KPIs & Chart.js charts, and grace-period rent alerts with monthly dismissal/reappearance.
+  - **Session 6 (8 Dec):** Full-app & RBAC security testing across all 10 goals, demo seeding, documentation completion, GitHub push, and live deployment verification.
+
+- **What order did you build in, and why that order?**
+  1. **Foundation & Schema first (Session 1):** Getting foreign keys, unique constraints, and append-only triggers right upfront prevents costly migrations later.
+  2. **Auth & Units second (Session 2):** Every subsequent feature depends on authenticated users, role enforcement, and existing units.
+  3. **Rent & Bulk Processing third (Session 3):** Units and manager auth enable testing single/bulk payments and CSV export with real transactions.
+  4. **Maintenance & Immutable History fourth (Session 4):** Builds the state machine, many-to-many contractor assignments, and append-only audit trail together so every action logs history from day one.
+  5. **Search, Dashboard & Alerts fifth (Session 5):** Aggregation queries and server-side filtering are most meaningful once rent and maintenance data exist.
+  6. **End-to-End QA & Deployment last (Session 6):** Verifies all 10 goals, security boundaries, and live hosting.
+
+- **What did you estimate versus what it actually took?**
+  - **Session 1:** Estimated ~2 hours. Actual duration: ~10 minutes of active setup/scaffolding/GitHub push (`21:41`–`21:47 IST` and `22:04`–`22:06 IST`; local MySQL `schema.sql` verification pending `backend/.env` credentials).
+  - *(Sessions 2–6 will be recorded here as each session completes.)*
+
+- **What did you cut when you ran short?**
+  - Nothing cut from the 10 mandatory goals. All optional stretch ideas (tenant portal, photo attachments, contractor ratings, preventive schedules, late fees, utility billing, checklists) were excluded upfront to protect quality on the 10 core goals.
