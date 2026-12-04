@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RentFlow — Workspace</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="css/styles.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar p-3">
+      <div class="brand-mark fs-5 text-white mb-4 px-2">
+        <span class="brand-badge">RF</span>
+        <span>RentFlow</span>
+      </div>
+      <nav id="sidebarNav" class="nav flex-column flex-grow-1"></nav>
+      <div class="pt-3 border-top border-secondary-subtle">
+        <button id="logoutBtn" type="button" class="btn btn-outline-light btn-sm w-100">Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button id="sidebarToggle" class="btn btn-outline-secondary btn-sm d-lg-none" type="button">Menu</button>
+          <h1 id="pageTitle" class="h5 mb-0 fw-semibold">Properties / Units</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span id="currentUserName" class="small fw-medium"></span>
+          <span id="currentUserRole" class="badge text-bg-secondary"></span>
+        </div>
+      </header>
+
+      <main class="content-container">
+        <!-- Units View (Manager Only) -->
+        <section id="view-units" class="d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <div id="gracePeriodInfo" class="small text-muted">Rent due 1st of month</div>
+            </div>
+            <button id="addUnitBtn" class="btn btn-primary btn-sm fw-semibold">+ Add Unit</button>
+          </div>
+
+          <div class="saas-card p-3">
+            <div class="row g-2 align-items-center mb-3">
+              <div class="col-md-6">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Unit archive filter">
+                  <button type="button" class="btn btn-outline-secondary active" data-unit-filter="false">Active</button>
+                  <button type="button" class="btn btn-outline-secondary" data-unit-filter="only">Archived</button>
+                  <button type="button" class="btn btn-outline-secondary" data-unit-filter="true">All Units</button>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <input id="unitSearchInput" type="search" class="form-control form-control-sm" placeholder="Search by unit number, address, or tenant..." />
+              </div>
+            </div>
+
+            <div id="unitsError" class="alert alert-danger d-none py-2 small"></div>
+            <div id="unitsLoading" class="text-center py-4 text-muted d-none">Loading units...</div>
+            <div id="unitsEmpty" class="empty-state d-none">
+              <p class="mb-1 fw-medium">No units found</p>
+              <p class="small mb-0">Add a rental unit or change your active/archived filter.</p>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Unit</th>
+                    <th>Address</th>
+                    <th>Tenant</th>
+                    <th>Monthly Rent</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="unitsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Placeholder for upcoming sessions -->
+        <section id="view-placeholder" class="d-none">
+          <div class="saas-card p-4 text-center">
+            <h2 id="placeholderTitle" class="h5 fw-semibold mb-2">Module Scheduled</h2>
+            <p id="placeholderDesc" class="text-muted mb-0">This module will be implemented in the upcoming session.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create / Edit Unit Modal -->
+  <div class="modal fade" id="unitModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="unitForm" class="modal-content">
+        <div class="modal-header">
+          <h5 id="unitModalTitle" class="modal-title">Add Rental Unit</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="unitFormError" class="alert alert-danger d-none py-2 small"></div>
+          <input type="hidden" id="unitIdField" />
+          <div class="mb-3">
+            <label for="unitNumberField" class="form-label">Unit Number</label>
+            <input type="text" class="form-control" id="unitNumberField" placeholder="e.g. Apt 101" required maxlength="50" />
+          </div>
+          <div class="mb-3">
+            <label for="unitAddressField" class="form-label">Address</label>
+            <input type="text" class="form-control" id="unitAddressField" placeholder="742 Evergreen Terrace" required maxlength="255" />
+          </div>
+          <div class="mb-3">
+            <label for="unitTenantField" class="form-label">Current Tenant Name</label>
+            <input type="text" class="form-control" id="unitTenantField" placeholder="Tenant full name" required maxlength="120" />
+          </div>
+          <div class="mb-0">
+            <label for="unitRentField" class="form-label">Monthly Rent ($)</label>
+            <input type="number" step="0.01" min="1" class="form-control" id="unitRentField" placeholder="1500.00" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button id="saveUnitBtn" type="submit" class="btn btn-primary">Save Unit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Unit Detail Modal -->
+  <div class="modal fade" id="unitDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Unit Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div id="unitDetailBody" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 id="confirmModalTitle" class="modal-title">Confirm Action</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div id="confirmModalBody" class="modal-body"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button id="confirmActionBtn" type="button" class="btn btn-primary">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/units.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const user = await initDashboardShell();
+      if (!user) return;
+
+      const unitsView = document.getElementById("view-units");
+      const placeholderView = document.getElementById("view-placeholder");
+      const pageTitle = document.getElementById("pageTitle");
+
+      if (user.role === "manager") {
+        UnitsUI.init();
+      } else {
+        // Ensure contractor cannot view manager-only unit UI even if toggled in DOM
+        unitsView.remove();
+      }
+
+      const switchView = (viewId) => {
+        document.querySelectorAll("#sidebarNav .nav-link").forEach((el) => {
+          el.classList.toggle("active", el.getAttribute("data-view") === viewId);
+        });
+
+        if (viewId === "units" && user.role === "manager") {
+          pageTitle.textContent = "Properties / Units";
+          placeholderView.classList.add("d-none");
+          unitsView.classList.remove("d-none");
+          UnitsUI.loadUnits();
+        } else {
+          if (unitsView) unitsView.classList.add("d-none");
+          placeholderView.classList.remove("d-none");
+          const activeLink = document.querySelector(`#sidebarNav .nav-link[data-view="${viewId}"]`);
+          const label = activeLink ? activeLink.innerText.trim() : "Workspace";
+          pageTitle.textContent = label;
+          document.getElementById("placeholderTitle").textContent = label;
+          document.getElementById("placeholderDesc").textContent =
+            user.role === "contractor"
+              ? "Assigned maintenance requests and contractor dashboard will be added in Sessions 4–5."
+              : "This manager module will be implemented in Sessions 3–5.";
+        }
+      };
+
+      document.querySelectorAll("#sidebarNav .nav-link").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          switchView(link.getAttribute("data-view"));
+        });
+      });
+
+      switchView(user.role === "manager" ? "units" : "dashboard");
+    });
+  </script>
+</body>
+</html>
