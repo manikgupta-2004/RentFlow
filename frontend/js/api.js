@@ -94,8 +94,8 @@ function escapeHtml(value) {
 function formatCurrency(amount) {
   const num = Number(amount);
   if (Number.isNaN(num)) return "-";
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
   }).format(num);
 }
