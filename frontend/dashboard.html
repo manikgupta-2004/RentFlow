@@ -81,6 +81,157 @@
           </div>
         </section>
 
+        <!-- Rent Management View (Manager Only) -->
+        <section id="view-rent" class="d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <label for="rentMonthPicker" class="small fw-medium text-muted mb-0">Billing Month:</label>
+              <input id="rentMonthPicker" type="month" class="form-control form-control-sm" style="width: 170px;" />
+            </div>
+            <div class="d-flex gap-2">
+              <button id="exportCsvBtn" type="button" class="btn btn-outline-secondary btn-sm">Export Rent Roll CSV</button>
+              <button id="openRecordPaymentBtn" type="button" class="btn btn-primary btn-sm fw-semibold">+ Record Payment</button>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6 col-xl-3">
+              <div class="saas-card p-3">
+                <div class="small text-muted">Expected Monthly Rent</div>
+                <div id="kpiRentExpected" class="h4 fw-bold mb-0 mt-1">$0.00</div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="saas-card p-3">
+                <div class="small text-muted">Collected This Month</div>
+                <div id="kpiRentCollected" class="h4 fw-bold text-success mb-0 mt-1">$0.00</div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="saas-card p-3">
+                <div class="small text-muted">Matched Units</div>
+                <div id="kpiRentMatched" class="h4 fw-bold mb-0 mt-1">0</div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="saas-card p-3">
+                <div class="small text-muted">Underpaid / Overdue</div>
+                <div id="kpiRentIssues" class="h4 fw-bold text-danger mb-0 mt-1">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="rentError" class="alert alert-danger d-none py-2 small"></div>
+          <div id="rentLoading" class="text-center py-3 text-muted d-none">Loading rent roll...</div>
+
+          <div class="saas-card p-3 mb-4">
+            <h2 class="h6 fw-semibold mb-3">Monthly Rent Roll</h2>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Unit</th>
+                    <th>Tenant</th>
+                    <th>Monthly Rent</th>
+                    <th>Paid</th>
+                    <th>Status</th>
+                    <th>Payment Date</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="rentRollBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="saas-card p-3">
+            <h2 class="h6 fw-semibold mb-3">Recorded Payments</h2>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Unit</th>
+                    <th>Expected</th>
+                    <th>Amount Paid</th>
+                    <th>Classification</th>
+                    <th>Date</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="rentPaymentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bulk Payments View (Manager Only) -->
+        <section id="view-bulk-rent" class="d-none">
+          <div class="saas-card p-3 mb-4">
+            <h2 class="h6 fw-semibold mb-2">Bulk Rent Payment Import</h2>
+            <p class="small text-muted mb-3">
+              Enter one unit payment per line as <code>unit_identifier, amount, optional notes</code> or upload a CSV file.
+            </p>
+            <div id="bulkError" class="alert alert-danger d-none py-2 small"></div>
+            <form id="bulkRentForm">
+              <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                  <label for="bulkMonthPicker" class="form-label small fw-medium">Billing Month</label>
+                  <input id="bulkMonthPicker" type="month" class="form-control form-control-sm" required />
+                </div>
+                <div class="col-md-4">
+                  <label for="bulkPaymentDate" class="form-label small fw-medium">Payment Date</label>
+                  <input id="bulkPaymentDate" type="date" class="form-control form-control-sm" required />
+                </div>
+                <div class="col-md-4">
+                  <label for="bulkCsvFile" class="form-label small fw-medium">Upload CSV (Optional)</label>
+                  <input id="bulkCsvFile" type="file" accept=".csv,.txt" class="form-control form-control-sm" />
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="bulkRowsInput" class="form-label small fw-medium">Payment Rows</label>
+                <textarea id="bulkRowsInput" rows="6" class="form-control font-monospace small" placeholder="Apt 101, 1500.00, Bank transfer&#10;Apt 102, 1200.00, Partial payment&#10;Unknown-999, 900.00"></textarea>
+              </div>
+              <button id="submitBulkBtn" type="submit" class="btn btn-primary btn-sm fw-semibold">Process Bulk Payments</button>
+            </form>
+          </div>
+
+          <div id="bulkResultsCard" class="saas-card p-3 d-none">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h2 class="h6 fw-semibold mb-0">Bulk Processing Report</h2>
+              <div id="bulkSummaryBadges" class="d-flex flex-wrap gap-1"></div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Unit Identifier</th>
+                    <th>Expected Rent</th>
+                    <th>Amount Paid</th>
+                    <th>Classification</th>
+                    <th>Outcome</th>
+                  </tr>
+                </thead>
+                <tbody id="bulkResultsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reports View (Manager Only) -->
+        <section id="view-reports" class="d-none">
+          <div class="saas-card p-4">
+            <h2 class="h6 fw-semibold mb-2">Current Rent Roll CSV Export</h2>
+            <p class="small text-muted mb-3">
+              Download every active unit with its monthly rent, tenant name, amount paid, and current payment status as a CSV file.
+            </p>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <input id="reportsMonthPicker" type="month" class="form-control form-control-sm" style="width: 170px;" />
+              <button id="reportsExportCsvBtn" type="button" class="btn btn-primary btn-sm fw-semibold">Download Rent Roll CSV</button>
+            </div>
+          </div>
+        </section>
+
         <!-- Placeholder for upcoming sessions -->
         <section id="view-placeholder" class="d-none">
           <div class="saas-card p-4 text-center">
@@ -158,38 +309,101 @@
     </div>
   </div>
 
+  <!-- Record Rent Payment Modal -->
+  <div class="modal fade" id="rentPaymentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="rentPaymentForm" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Record Monthly Rent Payment</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="rentFormError" class="alert alert-danger d-none py-2 small"></div>
+          <div class="mb-3">
+            <label for="rentUnitSelect" class="form-label">Unit</label>
+            <select id="rentUnitSelect" class="form-select" required></select>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label for="rentFormMonth" class="form-label">Billing Month</label>
+              <input id="rentFormMonth" type="month" class="form-control" required />
+            </div>
+            <div class="col-6">
+              <label for="rentFormDate" class="form-label">Payment Date</label>
+              <input id="rentFormDate" type="date" class="form-control" required />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="rentFormAmount" class="form-label">Amount Received ($)</label>
+            <input id="rentFormAmount" type="number" step="0.01" min="0.01" class="form-control" required />
+          </div>
+          <div class="mb-0">
+            <label for="rentFormNotes" class="form-label">Notes (Optional)</label>
+            <input id="rentFormNotes" type="text" maxlength="255" class="form-control" placeholder="e.g. Check #402 or wire ref" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button id="saveRentPaymentBtn" type="submit" class="btn btn-primary">Record Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/units.js"></script>
+  <script src="js/rent.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
       const user = await initDashboardShell();
       if (!user) return;
 
       const unitsView = document.getElementById("view-units");
+      const rentView = document.getElementById("view-rent");
+      const bulkRentView = document.getElementById("view-bulk-rent");
+      const reportsView = document.getElementById("view-reports");
       const placeholderView = document.getElementById("view-placeholder");
       const pageTitle = document.getElementById("pageTitle");
 
       if (user.role === "manager") {
         UnitsUI.init();
+        RentUI.init();
       } else {
-        // Ensure contractor cannot view manager-only unit UI even if toggled in DOM
-        unitsView.remove();
+        // Ensure contractor cannot view manager-only unit or rent UI even if toggled in DOM
+        [unitsView, rentView, bulkRentView, reportsView].forEach((el) => {
+          if (el) el.remove();
+        });
       }
+
+      const hideAllViews = () => {
+        [unitsView, rentView, bulkRentView, reportsView, placeholderView].forEach((el) => {
+          if (el) el.classList.add("d-none");
+        });
+      };
 
       const switchView = (viewId) => {
         document.querySelectorAll("#sidebarNav .nav-link").forEach((el) => {
           el.classList.toggle("active", el.getAttribute("data-view") === viewId);
         });
+        hideAllViews();
 
         if (viewId === "units" && user.role === "manager") {
           pageTitle.textContent = "Properties / Units";
-          placeholderView.classList.add("d-none");
           unitsView.classList.remove("d-none");
           UnitsUI.loadUnits();
+        } else if (viewId === "rent" && user.role === "manager") {
+          pageTitle.textContent = "Rent Management";
+          rentView.classList.remove("d-none");
+          RentUI.loadRentView();
+        } else if (viewId === "bulk-rent" && user.role === "manager") {
+          pageTitle.textContent = "Bulk Payments";
+          bulkRentView.classList.remove("d-none");
+        } else if (viewId === "reports" && user.role === "manager") {
+          pageTitle.textContent = "Reports";
+          reportsView.classList.remove("d-none");
         } else {
-          if (unitsView) unitsView.classList.add("d-none");
           placeholderView.classList.remove("d-none");
           const activeLink = document.querySelector(`#sidebarNav .nav-link[data-view="${viewId}"]`);
           const label = activeLink ? activeLink.innerText.trim() : "Workspace";
@@ -198,7 +412,7 @@
           document.getElementById("placeholderDesc").textContent =
             user.role === "contractor"
               ? "Assigned maintenance requests and contractor dashboard will be added in Sessions 4–5."
-              : "This manager module will be implemented in Sessions 3–5.";
+              : "This manager module will be implemented in Sessions 4–5.";
         }
       };
 
