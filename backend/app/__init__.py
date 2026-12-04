@@ -35,9 +35,11 @@ def create_app(config_class=Config):
 
     from .auth import auth_bp
     from .units import units_bp
+    from .rent import rent_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(units_bp)
+    app.register_blueprint(rent_bp)
 
     @app.get("/api/health")
     def health_check():
