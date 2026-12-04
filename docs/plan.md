@@ -20,8 +20,8 @@ Answer each of these, in your own words.
   6. **End-to-End QA & Deployment last (Session 6):** Verifies all 10 goals, security boundaries, and live hosting.
 
 - **What did you estimate versus what it actually took?**
-  - **Session 1:** Estimated ~2 hours. Actual duration: ~10 minutes of active setup/scaffolding/GitHub push (`21:41`–`21:47 IST` and `22:04`–`22:06 IST`; local MySQL `schema.sql` verification pending `backend/.env` credentials).
-  - **Session 2:** Estimated ~2 hours. Actual duration: ~4 minutes (`15:20`–`15:24 IST`, excluding live local MySQL integration check pending `backend/.env`).
+  - **Session 1:** Estimated ~2 hours. Actual duration: ~10 minutes of active setup/scaffolding/GitHub push (`21:41`–`21:47 IST` and `22:04`–`22:06 IST`).
+  - **Session 2:** Estimated ~2 hours. Actual duration: ~20 minutes (`15:20`–`15:24 IST` coding/tests + `15:52`–`16:08 IST` local MySQL setup, `schema.sql` load, and live browser verification).
   - *(Sessions 3–6 will be recorded here as each session completes.)*
 
 - **What did you cut when you ran short?**

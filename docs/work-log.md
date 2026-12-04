@@ -33,8 +33,8 @@
 - **Date:** 2026-12-04
 - **Session:** Session 2 — Authentication, RBAC & Property Units
 - **Start time:** 15:20 IST
-- **End time:** 15:24 IST
-- **Actual duration:** ~4 minutes (estimated target: 2 hours; live MySQL verification still pending user's `backend/.env`)
+- **End time:** 16:08 IST (including local MySQL setup & browser verification)
+- **Actual duration:** ~20 minutes total (`15:20`–`15:24 IST` coding & unit tests; `15:52`–`16:08 IST` local `.env`, MySQL `root` reset/schema load, server startup, and live browser verification)
 - **Tasks performed:**
   - Implemented `backend/app/auth/decorators.py` (`load_authenticated_user`, `@role_required`) enforcing active-user checks and role restrictions on the server.
   - Implemented `backend/app/auth/routes.py` (`/api/auth/register` with bootstrap-first-manager + manager-only creation, `/api/auth/login` with bcrypt + JWT, `/api/auth/me`, `/api/auth/contractors`, `/api/auth/bootstrap-status`).
@@ -42,15 +42,18 @@
   - Implemented manager-only unit endpoints in `backend/app/units/routes.py` (list with active/archived filter & search, detail view with requests/payments, create, edit, archive, restore).
   - Built Bootstrap 5 + Vanilla JS login page (`frontend/index.html`) and unified role-aware dashboard shell + Units UI (`frontend/dashboard.html`, `frontend/css/styles.css`, `frontend/js/api.js`, `frontend/js/auth.js`, `frontend/js/units.js`).
   - Created and ran automated tests in `backend/tests/test_session2_auth_units.py` using an in-memory `FakeCursor` DB stub.
+  - Configured local `backend/.env` (gitignored), loaded `backend/sql/schema.sql` into MySQL `rentflow` (7 tables + 2 triggers), verified `/api/health` (`200 OK`), and verified live First-Time Setup + Manager Dashboard in Chrome (`http://127.0.0.1:5500`).
 - **Files changed:**
   - Modified: `backend/app/__init__.py`, `docs/decisions.md`, `docs/plan.md`, `docs/ai-prompts.md`, `docs/work-log.md`
-  - Created: `backend/app/auth/__init__.py`, `backend/app/auth/decorators.py`, `backend/app/auth/routes.py`, `backend/app/units/__init__.py`, `backend/app/units/routes.py`, `frontend/index.html`, `frontend/dashboard.html`, `frontend/css/styles.css`, `frontend/js/api.js`, `frontend/js/auth.js`, `frontend/js/units.js`, `backend/tests/test_session2_auth_units.py`
+  - Created: `backend/app/auth/__init__.py`, `backend/app/auth/decorators.py`, `backend/app/auth/routes.py`, `backend/app/units/__init__.py`, `backend/app/units/routes.py`, `frontend/index.html`, `frontend/dashboard.html`, `frontend/css/styles.css`, `frontend/js/api.js`, `frontend/js/auth.js`, `frontend/js/units.js`, `backend/tests/test_session2_auth_units.py` (plus local gitignored `backend/.env`)
 - **Tests executed:**
   - `./venv/bin/python -m unittest discover -s backend/tests -v`: 6 tests ran in 4.027s, all passed (`OK`), using an in-memory DB stub (`FakeCursor`) for `db_cursor`.
+  - Live MySQL & Flask smoke check: `GET /api/health` -> `200 {'database': 'ok', 'grace_period_days': 5, 'status': 'ok'}`, `GET /api/auth/bootstrap-status` -> `200 {'needs_bootstrap': True}`.
+  - Live browser verification: Created initial Property Manager account via First-Time Setup and loaded Properties / Units dashboard at `http://127.0.0.1:5500/dashboard.html`.
 - **Problems encountered:**
-  1. `backend/.env` is still not configured, so live MySQL queries were not executed yet.
+  1. Local MySQL `root@localhost` rejected the initial password with `ERROR 1045 (28000)`, and the MySQL System Settings preference pane was not installed.
   2. Initial test run failed on `FakeCursor` referencing `self._user_seq` instead of `self.store._user_seq` and flagged `datetime.utcnow()` deprecation warnings.
 - **Solutions:**
-  1. Fixed `FakeCursor` sequence attributes and updated timestamps to `datetime.now(timezone.utc)` in `backend/tests/test_session2_auth_units.py`.
-  2. Documented pending `backend/.env` setup so live MySQL testing can run once credentials are added.
-- **Git commit references:** `3a0cb10`, `686451e`, `8409121`, `f659e2a` (plus Session 2 `docs/` commit pushed to `main`).
+  1. Unloaded `com.oracle.oss.mysql.mysqld.plist` and reset local `root@localhost` password via `mysqld --init-file`, then loaded `backend/sql/schema.sql` cleanly.
+  2. Fixed `FakeCursor` sequence attributes and updated timestamps to `datetime.now(timezone.utc)` in `backend/tests/test_session2_auth_units.py`.
+- **Git commit references:** `3a0cb10`, `686451e`, `8409121`, `f659e2a`, `d73e021` (plus Session 2 verification log update on `main`).
