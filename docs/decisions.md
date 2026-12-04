@@ -29,8 +29,10 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Rejected:** Querying `maintenance_history` with subqueries every time the dashboard calculates "resolved this week" or the 8-week resolution chart.
 - **Why:** `resolved_at` lets Goal 8 dashboard queries run with a direct indexed range scan on `maintenance_requests` while `maintenance_history` still keeps the full historical record of every resolution and reopen event.
 
-## Decision 5 — *(To be recorded in upcoming sessions, including any decision later reversed)*
+## Decision 5 — Bootstrap-only open registration plus manager-only user creation
 
-- **Chose:** Pending implementation sessions (Sessions 2–6).
-- **Rejected:** —
-- **Why:** —
+- **Chose:** Allowing unauthenticated `POST /api/auth/register` only when `users` is empty (and requiring the first user to be `manager`), then restricting subsequent account creation to authenticated `manager` accounts.
+- **Rejected:** Leaving `POST /api/auth/register` publicly open for any role, or requiring manual SQL inserts before first login.
+- **Why:** Open registration for `manager` accounts would allow any visitor to escalate privileges, while locking registration behind an existing manager would create a chicken-and-egg setup problem on fresh deployments. Checking `SELECT COUNT(*) FROM users` solves first-time setup safely without exposing a permanent backdoor.
+
+*(Any reversed decision during implementation will be marked with a `Later reversed:` note in future sessions.)*

@@ -21,7 +21,8 @@ Answer each of these, in your own words.
 
 - **What did you estimate versus what it actually took?**
   - **Session 1:** Estimated ~2 hours. Actual duration: ~10 minutes of active setup/scaffolding/GitHub push (`21:41`–`21:47 IST` and `22:04`–`22:06 IST`; local MySQL `schema.sql` verification pending `backend/.env` credentials).
-  - *(Sessions 2–6 will be recorded here as each session completes.)*
+  - **Session 2:** Estimated ~2 hours. Actual duration: ~4 minutes (`15:20`–`15:24 IST`, excluding live local MySQL integration check pending `backend/.env`).
+  - *(Sessions 3–6 will be recorded here as each session completes.)*
 
 - **What did you cut when you ran short?**
   - Nothing cut from the 10 mandatory goals. All optional stretch ideas (tenant portal, photo attachments, contractor ratings, preventive schedules, late fees, utility billing, checklists) were excluded upfront to protect quality on the 10 core goals.
