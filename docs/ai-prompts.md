@@ -27,3 +27,14 @@ The assistant implemented `backend/app/auth/` (`decorators.py`, `routes.py`), `b
 
 ### What you corrected
 The first test run failed with `AttributeError: 'FakeCursor' object has no attribute '_user_seq'` in the test stub (`self._user_seq` vs `self.store._user_seq`), and emitted `datetime.utcnow()` deprecation warnings on Python 3.13. Corrected both in `test_session2_auth_units.py` and expanded test coverage to 6 passing tests.
+
+## Session 3 — Rent tracking, bulk payments, and CSV export
+
+### Prompt
+Asked the assistant to start Session 3: implement single and monthly rent payment recording, matched/underpaid/overpaid classification, transaction-safe bulk rent processing, CSV rent roll export, Rent/Bulk UI, and edge-case tests.
+
+### What you got
+The assistant implemented `backend/app/rent/service.py` and `routes.py`, updated `frontend/dashboard.html` and `frontend/js/rent.js`, added `backend/tests/test_session3_rent.py` (13 total tests passing), and verified live MySQL execution using an isolated `rentflow_test` database.
+
+### What you corrected
+During live MySQL verification, `PyJWT` emitted an `InsecureKeyLengthWarning` for a short 20-byte test secret in the smoke-check script, and `rent_bp` needed spreadsheet formula-character neutralization (`_csv_safe`) on CSV exports so tenant names starting with `=`/`+`/`-`/`@` cannot trigger formula injection in Excel/Sheets.

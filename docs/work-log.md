@@ -57,3 +57,29 @@
   1. Unloaded `com.oracle.oss.mysql.mysqld.plist` and reset local `root@localhost` password via `mysqld --init-file`, then loaded `backend/sql/schema.sql` cleanly.
   2. Fixed `FakeCursor` sequence attributes and updated timestamps to `datetime.now(timezone.utc)` in `backend/tests/test_session2_auth_units.py`.
 - **Git commit references:** `3a0cb10`, `686451e`, `8409121`, `f659e2a`, `d73e021` (plus Session 2 verification log update on `main`).
+
+## Session 3
+- **Date:** 2026-12-04
+- **Session:** Session 3 — Rent Payments, Bulk Import & CSV Rent Roll Export
+- **Start time:** 16:39 IST
+- **End time:** 16:43 IST
+- **Actual duration:** ~4 minutes (estimated target: 2 hours)
+- **Tasks performed:**
+  - Implemented `backend/app/rent/service.py` (`parse_billing_month`, `parse_positive_money`, `classify_rent_payment`, `is_month_overdue`).
+  - Implemented manager-only rent APIs in `backend/app/rent/routes.py`: `GET /api/rent/roll`, `GET /api/rent/payments`, `POST /api/rent/payments`, `POST /api/rent/bulk`, and `GET /api/rent/export-csv` (with CSV formula-injection neutralization).
+  - Registered `rent_bp` in `backend/app/__init__.py`.
+  - Built Rent Management, Bulk Payments (CSV upload or line input + per-unit report), and Reports CSV Export UI in `frontend/dashboard.html` and `frontend/js/rent.js`, removing rent DOM sections for contractor users.
+  - Added automated rent & transaction tests in `backend/tests/test_session3_rent.py` and verified live MySQL queries against an isolated `rentflow_test` DB.
+- **Files changed:**
+  - Modified: `backend/app/__init__.py`, `frontend/dashboard.html`, `docs/decisions.md`, `docs/plan.md`, `docs/ai-prompts.md`, `docs/work-log.md`
+  - Created: `backend/app/rent/__init__.py`, `backend/app/rent/service.py`, `backend/app/rent/routes.py`, `frontend/js/rent.js`, `backend/tests/test_session3_rent.py`
+- **Tests executed:**
+  - `./venv/bin/python -m unittest discover -s backend/tests -v`: 13 tests ran in 7.831s, all passed (`OK`, using `FakeCursor` / `FakeTxConn` stubs for DB tests plus direct unit tests for `rent/service.py`).
+  - Live MySQL 26.7.0 integration smoke check (`rentflow_test` DB created from `schema.sql`, tested bulk import, duplicate `409`, rent roll summary, CSV export, then dropped): passed (`LIVE_MYSQL_SESSION3_OK`).
+- **Problems encountered:**
+  1. Initial test run exceeded 5s synchronous wait due to real bcrypt hashing across test cases and backgrounded cleanly.
+  2. Live smoke script's 20-byte test JWT key triggered PyJWT's `InsecureKeyLengthWarning` (real `.env` uses a 64-char hex secret).
+- **Solutions:**
+  1. Waited for background test completion and verified all 13 tests passed.
+  2. Verified `backend/.env` already uses a 64-char `JWT_SECRET_KEY`.
+- **Git commit references:** `f9414e6`, `ea115ce`, `8520f71` (plus Session 3 `docs/` commit pushed to `main`).

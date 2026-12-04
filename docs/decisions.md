@@ -35,4 +35,10 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Rejected:** Leaving `POST /api/auth/register` publicly open for any role, or requiring manual SQL inserts before first login.
 - **Why:** Open registration for `manager` accounts would allow any visitor to escalate privileges, while locking registration behind an existing manager would create a chicken-and-egg setup problem on fresh deployments. Checking `SELECT COUNT(*) FROM users` solves first-time setup safely without exposing a permanent backdoor.
 
+## Decision 6 — Bulk rent processing skips invalid/unmatched/duplicate rows while committing valid rows in one transaction
+
+- **Chose:** Inside a single MySQL transaction, validating each row of `POST /api/rent/bulk`, recording valid non-duplicate active-unit rows (`matched`/`underpaid`/`overpaid`), reporting `unmatched`/`duplicate`/`invalid` rows in the per-unit report without crashing the batch, and rolling back the entire transaction if any unexpected DB error occurs.
+- **Rejected:** Aborting the entire batch whenever a single unit identifier is unknown (`unmatched`) or duplicated.
+- **Why:** Goal 7 explicitly requires returning a per-unit report classifying `matched`, `underpaid`, `overpaid`, and `unmatched` rows from a batch. Skipping unrecordable rows while keeping database writes inside one atomic transaction satisfies the per-row report requirement without leaving partial state on database errors.
+
 *(Any reversed decision during implementation will be marked with a `Later reversed:` note in future sessions.)*
