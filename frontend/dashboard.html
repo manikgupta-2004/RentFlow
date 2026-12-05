@@ -232,6 +232,66 @@
           </div>
         </section>
 
+        <!-- Maintenance Requests View (Manager & Assigned Contractor) -->
+        <section id="view-maintenance" class="d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="small text-muted">
+              Track repair requests through Reported → Triaged → Scheduled → Resolved.
+            </div>
+            <button id="newMaintenanceBtn" type="button" class="btn btn-primary btn-sm fw-semibold">+ New Request</button>
+          </div>
+
+          <div class="saas-card p-3">
+            <div id="maintenanceError" class="alert alert-danger d-none py-2 small"></div>
+            <div id="maintenanceLoading" class="text-center py-4 text-muted d-none">Loading maintenance requests...</div>
+            <div id="maintenanceEmpty" class="empty-state d-none">
+              <p class="mb-1 fw-medium">No maintenance requests found</p>
+              <p class="small mb-0">Log a new maintenance request or wait for assignments.</p>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Unit</th>
+                    <th>Description</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Contractors</th>
+                    <th>Created</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="maintenanceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Contractors View (Manager Only) -->
+        <section id="view-contractors" class="d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="small text-muted">Manage maintenance contractor accounts for assignment.</div>
+            <button id="addContractorBtn" type="button" class="btn btn-primary btn-sm fw-semibold">+ Add Contractor</button>
+          </div>
+          <div class="saas-card p-3">
+            <div id="contractorsError" class="alert alert-danger d-none py-2 small"></div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Role</th>
+                  </tr>
+                </thead>
+                <tbody id="contractorsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- Placeholder for upcoming sessions -->
         <section id="view-placeholder" class="d-none">
           <div class="saas-card p-4 text-center">
@@ -350,11 +410,167 @@
     </div>
   </div>
 
+  <!-- Create Maintenance Request Modal -->
+  <div class="modal fade" id="createMaintenanceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="createMaintenanceForm" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">New Maintenance Request</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="createMaintenanceError" class="alert alert-danger d-none py-2 small"></div>
+          <div class="mb-3">
+            <label for="createReqUnitSelect" class="form-label">Unit</label>
+            <select id="createReqUnitSelect" class="form-select" required></select>
+          </div>
+          <div class="mb-3">
+            <label for="createReqPriority" class="form-label">Priority</label>
+            <select id="createReqPriority" class="form-select">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="createReqDesc" class="form-label">Description</label>
+            <textarea id="createReqDesc" class="form-control" rows="3" placeholder="Describe the issue..." required></textarea>
+          </div>
+          <div id="createReqContractorsWrap" class="mb-3 d-none">
+            <label for="createReqContractorsSelect" class="form-label">Assign Contractors (Optional)</label>
+            <select id="createReqContractorsSelect" class="form-select" multiple size="3"></select>
+            <div class="form-text">Hold Cmd/Ctrl to select multiple contractors.</div>
+          </div>
+          <div class="mb-0">
+            <label for="createReqNote" class="form-label">Initial Note (Optional)</label>
+            <input id="createReqNote" type="text" class="form-control" placeholder="e.g. Tenant reported leak at 9 AM" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button id="submitCreateMaintenanceBtn" type="submit" class="btn btn-primary">Create Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Maintenance Request Detail, Lifecycle, Assignments & Immutable History Modal -->
+  <div class="modal fade" id="maintenanceDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 id="detailReqHeader" class="modal-title mb-0">Maintenance Request</h5>
+            <div id="detailReqMeta" class="small text-muted"></div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="detailMaintenanceError" class="alert alert-danger d-none py-2 small"></div>
+
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="saas-card p-3 mb-3">
+                <h6 class="fw-semibold mb-2">Edit Description &amp; Priority</h6>
+                <form id="editMaintenanceForm">
+                  <div class="mb-2">
+                    <label for="editReqDesc" class="form-label small">Description</label>
+                    <textarea id="editReqDesc" class="form-control form-control-sm" rows="3" required></textarea>
+                  </div>
+                  <div class="d-flex gap-2 align-items-end">
+                    <div class="flex-grow-1">
+                      <label for="editReqPriority" class="form-label small">Priority</label>
+                      <select id="editReqPriority" class="form-select form-select-sm">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                      </select>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary btn-sm">Save Changes</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="saas-card p-3 mb-3">
+                <h6 class="fw-semibold mb-2">Workflow Status</h6>
+                <div class="mb-2">
+                  <input id="statusTransitionNote" type="text" class="form-control form-control-sm" placeholder="Optional transition note..." />
+                </div>
+                <div id="statusTransitionButtons" class="d-flex flex-wrap gap-2"></div>
+              </div>
+
+              <div class="saas-card p-3">
+                <h6 class="fw-semibold mb-2">Assigned Contractors</h6>
+                <div id="assignedContractorsList" class="mb-2"></div>
+                <div id="managerAssignmentControls" class="d-none mt-2 pt-2 border-top">
+                  <div class="input-group input-group-sm">
+                    <select id="assignContractorSelect" class="form-select"></select>
+                    <button id="assignContractorBtn" type="button" class="btn btn-primary">Assign</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="saas-card p-3 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-semibold mb-0">Immutable Activity Timeline</h6>
+                  <span class="badge text-bg-light border text-muted">Append-only</span>
+                </div>
+                <div id="maintenanceTimeline" class="flex-grow-1 overflow-auto mb-3" style="max-height: 320px;"></div>
+                <form id="addMaintenanceNoteForm" class="pt-2 border-top">
+                  <div class="input-group input-group-sm">
+                    <input id="maintenanceNoteInput" type="text" class="form-control" placeholder="Add a permanent note to the timeline..." required />
+                    <button type="submit" class="btn btn-outline-primary">Add Note</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Contractor Modal (Manager Only) -->
+  <div class="modal fade" id="contractorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="contractorForm" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add Maintenance Contractor</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="contractorFormError" class="alert alert-danger d-none py-2 small"></div>
+          <div class="mb-3">
+            <label for="contractorNameField" class="form-label">Full Name</label>
+            <input id="contractorNameField" type="text" class="form-control" required maxlength="100" />
+          </div>
+          <div class="mb-3">
+            <label for="contractorEmailField" class="form-label">Email</label>
+            <input id="contractorEmailField" type="email" class="form-control" required maxlength="255" />
+          </div>
+          <div class="mb-0">
+            <label for="contractorPasswordField" class="form-label">Password (min 8 chars)</label>
+            <input id="contractorPasswordField" type="password" class="form-control" required minlength="8" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button id="saveContractorBtn" type="submit" class="btn btn-primary">Create Contractor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/units.js"></script>
   <script src="js/rent.js"></script>
+  <script src="js/maintenance.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
       const user = await initDashboardShell();
@@ -364,21 +580,32 @@
       const rentView = document.getElementById("view-rent");
       const bulkRentView = document.getElementById("view-bulk-rent");
       const reportsView = document.getElementById("view-reports");
+      const maintenanceView = document.getElementById("view-maintenance");
+      const contractorsView = document.getElementById("view-contractors");
       const placeholderView = document.getElementById("view-placeholder");
       const pageTitle = document.getElementById("pageTitle");
 
+      MaintenanceUI.init(user);
       if (user.role === "manager") {
         UnitsUI.init();
         RentUI.init();
       } else {
-        // Ensure contractor cannot view manager-only unit or rent UI even if toggled in DOM
-        [unitsView, rentView, bulkRentView, reportsView].forEach((el) => {
+        // Ensure contractor cannot view manager-only unit, rent, or contractor-admin UI
+        [unitsView, rentView, bulkRentView, reportsView, contractorsView].forEach((el) => {
           if (el) el.remove();
         });
       }
 
       const hideAllViews = () => {
-        [unitsView, rentView, bulkRentView, reportsView, placeholderView].forEach((el) => {
+        [
+          unitsView,
+          rentView,
+          bulkRentView,
+          reportsView,
+          maintenanceView,
+          contractorsView,
+          placeholderView,
+        ].forEach((el) => {
           if (el) el.classList.add("d-none");
         });
       };
@@ -403,6 +630,15 @@
         } else if (viewId === "reports" && user.role === "manager") {
           pageTitle.textContent = "Reports";
           reportsView.classList.remove("d-none");
+        } else if (viewId === "contractors" && user.role === "manager") {
+          pageTitle.textContent = "Contractors";
+          contractorsView.classList.remove("d-none");
+          MaintenanceUI.loadContractorsView();
+        } else if (viewId === "maintenance") {
+          pageTitle.textContent =
+            user.role === "contractor" ? "Assigned Requests" : "Maintenance Requests";
+          maintenanceView.classList.remove("d-none");
+          MaintenanceUI.loadRequests();
         } else {
           placeholderView.classList.remove("d-none");
           const activeLink = document.querySelector(`#sidebarNav .nav-link[data-view="${viewId}"]`);
@@ -411,8 +647,8 @@
           document.getElementById("placeholderTitle").textContent = label;
           document.getElementById("placeholderDesc").textContent =
             user.role === "contractor"
-              ? "Assigned maintenance requests and contractor dashboard will be added in Sessions 4–5."
-              : "This manager module will be implemented in Sessions 4–5.";
+              ? "Contractor dashboard KPIs and charts will be added in Session 5."
+              : "Dashboard KPIs, charts, search filters, and rent alerts will be added in Session 5.";
         }
       };
 
@@ -423,7 +659,7 @@
         });
       });
 
-      switchView(user.role === "manager" ? "units" : "dashboard");
+      switchView(user.role === "manager" ? "units" : "maintenance");
     });
   </script>
 </body>
