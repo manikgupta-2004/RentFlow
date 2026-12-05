@@ -83,3 +83,27 @@
   1. Waited for background test completion and verified all 13 tests passed.
   2. Verified `backend/.env` already uses a 64-char `JWT_SECRET_KEY`.
 - **Git commit references:** `f9414e6`, `ea115ce`, `8520f71` (plus Session 3 `docs/` commit pushed to `main`).
+
+## Session 4
+- **Date:** 2026-12-05
+- **Session:** Session 4 — Maintenance Requests, Lifecycle Rules, Assignments & Immutable History
+- **Start time:** 13:27 IST
+- **End time:** 13:31 IST
+- **Actual duration:** ~4 minutes (estimated target: 2 hours)
+- **Tasks performed:**
+  - Implemented `backend/app/maintenance/service.py` (`normalize_priority`, `normalize_status`, `validate_status_transition`, `append_history`).
+  - Implemented `backend/app/maintenance/routes.py` covering unit-options (without rent data), request listing/details, creation (manager & contractor), editing description/priority, lifecycle transitions (requiring `>= 1` contractor for `Scheduled`, reopening `Resolved -> Triaged`), manager-only contractor assign/unassign, append-only notes, and `403` tampering guards on history routes.
+  - Registered `maintenance_bp` in `backend/app/__init__.py`.
+  - Built Maintenance Requests view, Request Detail + Immutable Timeline modal, and Manager Contractors directory/creation view in `frontend/dashboard.html` and `frontend/js/maintenance.js`.
+  - Added automated tests in `backend/tests/test_session4_maintenance.py` and verified MySQL immutability triggers against live `rentflow_test` DB.
+- **Files changed:**
+  - Modified: `backend/app/__init__.py`, `frontend/dashboard.html`, `docs/decisions.md`, `docs/plan.md`, `docs/ai-prompts.md`, `docs/work-log.md`
+  - Created: `backend/app/maintenance/__init__.py`, `backend/app/maintenance/service.py`, `backend/app/maintenance/routes.py`, `frontend/js/maintenance.js`, `backend/tests/test_session4_maintenance.py`
+- **Tests executed:**
+  - `./venv/bin/python -m unittest discover -s backend/tests -v`: 17 tests ran in 12.246s, all passed (`OK`, using in-memory cursor stubs for DB routes + direct service unit tests).
+  - Live MySQL 26.7.0 integration smoke check (`rentflow_test` DB created from `schema.sql`, tested full lifecycle `Reported -> Triaged -> Scheduled -> Resolved -> Triaged`, contractor assignment check, and verified `BEFORE UPDATE` / `BEFORE DELETE` triggers block direct SQL tampering on `maintenance_history`, then dropped `rentflow_test`): passed (`LIVE_MYSQL_SESSION4_OK`).
+- **Problems encountered:**
+  1. Ensuring contractors can select a unit when creating a request without accessing `/api/units` (which carries `monthly_rent` and tenant info).
+- **Solutions:**
+  1. Added `GET /api/maintenance/unit-options` returning only `id`, `unit_number`, and `address` for active units.
+- **Git commit references:** `09a03ac`, `2931b16`, `721b6fa` (plus Session 4 `docs/` commit pushed to `main`).

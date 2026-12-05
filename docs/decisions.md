@@ -41,4 +41,15 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Rejected:** Aborting the entire batch whenever a single unit identifier is unknown (`unmatched`) or duplicated.
 - **Why:** Goal 7 explicitly requires returning a per-unit report classifying `matched`, `underpaid`, `overpaid`, and `unmatched` rows from a batch. Skipping unrecordable rows while keeping database writes inside one atomic transaction satisfies the per-row report requirement without leaving partial state on database errors.
 
-*(Any reversed decision during implementation will be marked with a `Later reversed:` note in future sessions.)*
+## Decision 7 — Separate `/api/maintenance/unit-options` endpoint and `Scheduled` unassignment invariant
+
+- **Chose:** Providing `GET /api/maintenance/unit-options` (returning only `id`, `unit_number`, `address` for active units) for request creation, and blocking unassigning the last contractor while a request's status is `Scheduled`.
+- **Rejected:** Reusing `/api/units` for contractors (which exposes `monthly_rent` and `tenant_name`), or allowing a `Scheduled` request to lose its only contractor without reopening/reassigning.
+- **Why:** Goal 1 forbids contractors from seeing any rent data, while Goal 3 allows contractors to create maintenance requests. A dedicated minimal projection satisfies both without leaking rent figures, and guarding the last contractor on `Scheduled` keeps Goal 4's scheduling invariant true at all times.
+
+## Decision 8 — Currency formatting in the frontend UI
+
+- **Chose:** Initially configured `formatCurrency()` in `frontend/js/api.js` and modal labels (`dashboard.html`) with `en-US` / `USD` (`$`) as a generic SaaS default.
+- **Rejected:** Hardcoding plain numbers without currency formatting.
+- **Why:** Standardized formatting improves readability across KPIs and rent tables.
+- **Later reversed:** After testing the live UI with local property rents (`Apt 101`, `Apt 102` in Janakpuri), switched `formatCurrency()` to `en-IN` / `INR` (`₹`) and updated all labels in commit `d008740` to match Indian Rupee rent amounts.

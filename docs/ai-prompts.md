@@ -38,3 +38,14 @@ The assistant implemented `backend/app/rent/service.py` and `routes.py`, updated
 
 ### What you corrected
 During live MySQL verification, `PyJWT` emitted an `InsecureKeyLengthWarning` for a short 20-byte test secret in the smoke-check script, and `rent_bp` needed spreadsheet formula-character neutralization (`_csv_safe`) on CSV exports so tenant names starting with `=`/`+`/`-`/`@` cannot trigger formula injection in Excel/Sheets.
+
+## Session 4 — Maintenance lifecycle, contractor assignments, and immutable history
+
+### Prompt
+Asked the assistant to start Session 4: implement maintenance request creation, description/priority editing, the `Reported -> Triaged -> Scheduled -> Resolved` (and `Resolved -> Triaged`) lifecycle, many-to-many contractor assignments, immutable `maintenance_history` + notes, and automated tests.
+
+### What you got
+The assistant implemented `backend/app/maintenance/service.py` and `routes.py`, built `frontend/js/maintenance.js` and Maintenance/Contractors views + detail/timeline modal in `frontend/dashboard.html`, added `backend/tests/test_session4_maintenance.py` (17 tests passing), and ran a live MySQL integration check verifying DB `BEFORE UPDATE`/`BEFORE DELETE` triggers block SQL tampering on `maintenance_history`.
+
+### What you corrected
+Ensured contractors use a dedicated rent-free `/api/maintenance/unit-options` endpoint (rather than `/api/units`) so Goal 3 request creation never exposes `monthly_rent`, and added explicit `403` route handlers on `PUT`/`PATCH`/`DELETE` `/api/maintenance/<id>/history` alongside the MySQL triggers. Also updated contractor currency feedback from Session 3 (`USD` -> `INR ₹`) in `decisions.md`.
