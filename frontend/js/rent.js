@@ -240,6 +240,7 @@ const RentUI = {
       const picker = document.getElementById("rentMonthPicker");
       if (picker) picker.value = this.currentMonth;
       await this.loadRentView();
+      await this.refreshAlertBadge();
     } catch (err) {
       errBox.textContent = err.message;
       errBox.classList.remove("d-none");
@@ -337,6 +338,7 @@ const RentUI = {
         .join("");
 
       resultsCard.classList.remove("d-none");
+      await this.refreshAlertBadge();
     } catch (err) {
       errBox.textContent = err.message;
       errBox.classList.remove("d-none");
@@ -366,6 +368,101 @@ const RentUI = {
         errBox.textContent = err.message;
         errBox.classList.remove("d-none");
       }
+    }
+  },
+
+  updateAlertBadge(count) {
+    const badge = document.getElementById("navAlertBadge");
+    if (!badge) return;
+    if (count > 0) {
+      badge.textContent = String(count);
+      badge.classList.remove("d-none");
+    } else {
+      badge.textContent = "0";
+      badge.classList.add("d-none");
+    }
+  },
+
+  async refreshAlertBadge() {
+    try {
+      const data = await apiRequest("/rent/alerts");
+      this.updateAlertBadge(data.count || 0);
+      return data;
+    } catch {
+      return null;
+    }
+  },
+
+  async loadAlertsView() {
+    const tbody = document.getElementById("rentAlertsBody");
+    const errBox = document.getElementById("rentAlertsError");
+    const empty = document.getElementById("rentAlertsEmpty");
+    const info = document.getElementById("rentAlertsInfo");
+
+    errBox.classList.add("d-none");
+    empty.classList.add("d-none");
+    tbody.innerHTML = "";
+
+    try {
+      const data = await apiRequest("/rent/alerts");
+      this.updateAlertBadge(data.count || 0);
+
+      if (!data.past_grace_period) {
+        info.textContent = `${data.billing_month} is still within the ${data.grace_period_days}-day grace period. Alerts trigger after the grace period passes.`;
+      } else {
+        info.textContent = `Showing unmatched rent alerts for ${data.billing_month} (past ${data.grace_period_days}-day grace period). Dismissed alerts reappear in later months if rent remains unmatched.`;
+      }
+
+      const alerts = data.alerts || [];
+      if (alerts.length === 0) {
+        empty.classList.remove("d-none");
+        return;
+      }
+
+      tbody.innerHTML = alerts
+        .map(
+          (a) => `
+        <tr>
+          <td class="fw-semibold">${escapeHtml(a.unit_number)}</td>
+          <td>${escapeHtml(a.tenant_name)}</td>
+          <td>${formatCurrency(a.monthly_rent)}</td>
+          <td>${formatCurrency(a.amount_paid)}</td>
+          <td class="text-danger fw-semibold">${formatCurrency(a.shortfall)}</td>
+          <td>${this.statusBadge(a.status)}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-secondary" data-dismiss-unit="${a.unit_id}" data-dismiss-month="${escapeHtml(a.billing_month)}">Dismiss</button>
+          </td>
+        </tr>`
+        )
+        .join("");
+
+      tbody.querySelectorAll("button[data-dismiss-unit]").forEach((btn) => {
+        btn.addEventListener("click", () =>
+          this.dismissAlert(
+            Number(btn.getAttribute("data-dismiss-unit")),
+            btn.getAttribute("data-dismiss-month")
+          )
+        );
+      });
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.remove("d-none");
+    }
+  },
+
+  async dismissAlert(unitId, billingMonth) {
+    const errBox = document.getElementById("rentAlertsError");
+    errBox.classList.add("d-none");
+    try {
+      const data = await apiRequest("/rent/alerts/dismiss", {
+        method: "POST",
+        body: { unit_id: unitId, billing_month: billingMonth },
+      });
+      this.updateAlertBadge(data.count || 0);
+      await this.loadAlertsView();
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.remove("d-none");
     }
   },
 };

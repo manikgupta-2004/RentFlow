@@ -8,9 +8,99 @@ const MaintenanceUI = {
   requests: [],
   activeRequest: null,
   contractors: [],
+  filters: {
+    search: "",
+    unit_id: "",
+    status: "",
+    priority: "",
+    contractor_id: "",
+    sort_by: "created_at",
+    sort_dir: "desc",
+    page: 1,
+    per_page: 8,
+  },
 
   init(user) {
     this.user = user;
+
+    const searchInput = document.getElementById("maintSearchInput");
+    let searchTimer = null;
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          this.filters.search = searchInput.value.trim();
+          this.filters.page = 1;
+          this.loadRequests();
+        }, 250);
+      });
+    }
+
+    const bindSelect = (id, key) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("change", () => {
+          this.filters[key] = el.value;
+          this.filters.page = 1;
+          this.loadRequests();
+        });
+      }
+    };
+    bindSelect("maintFilterUnit", "unit_id");
+    bindSelect("maintFilterStatus", "status");
+    bindSelect("maintFilterPriority", "priority");
+    bindSelect("maintFilterContractor", "contractor_id");
+    bindSelect("maintSortBy", "sort_by");
+    bindSelect("maintSortDir", "sort_dir");
+
+    const resetBtn = document.getElementById("maintResetFiltersBtn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        this.filters = {
+          search: "",
+          unit_id: "",
+          status: "",
+          priority: "",
+          contractor_id: "",
+          sort_by: "created_at",
+          sort_dir: "desc",
+          page: 1,
+          per_page: 8,
+        };
+        if (searchInput) searchInput.value = "";
+        ["maintFilterUnit", "maintFilterStatus", "maintFilterPriority", "maintFilterContractor"].forEach(
+          (id) => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+          }
+        );
+        document.getElementById("maintSortBy").value = "created_at";
+        document.getElementById("maintSortDir").value = "desc";
+        this.loadRequests();
+      });
+    }
+
+    const prevBtn = document.getElementById("maintPrevPageBtn");
+    const nextBtn = document.getElementById("maintNextPageBtn");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        if (this.filters.page > 1) {
+          this.filters.page -= 1;
+          this.loadRequests();
+        }
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        this.filters.page += 1;
+        this.loadRequests();
+      });
+    }
+
+    const contractorWrap = document.getElementById("maintFilterContractorWrap");
+    if (contractorWrap && user.role !== "manager") {
+      contractorWrap.remove();
+    }
 
     const newReqBtn = document.getElementById("newMaintenanceBtn");
     if (newReqBtn) {
@@ -79,11 +169,53 @@ const MaintenanceUI = {
     )}</span>`;
   },
 
+  async loadFilterOptions() {
+    try {
+      const unitRes = await apiRequest("/maintenance/unit-options?include_archived=true");
+      const unitSel = document.getElementById("maintFilterUnit");
+      if (unitSel) {
+        const current = unitSel.value;
+        unitSel.innerHTML =
+          '<option value="">All Units</option>' +
+          (unitRes.units || [])
+            .map(
+              (u) =>
+                `<option value="${u.id}">${escapeHtml(u.unit_number)}${
+                  u.is_archived ? " (Archived)" : ""
+                }</option>`
+            )
+            .join("");
+        unitSel.value = current;
+      }
+
+      if (this.user && this.user.role === "manager") {
+        const cRes = await apiRequest("/auth/contractors");
+        this.contractors = cRes.contractors || [];
+        const cSel = document.getElementById("maintFilterContractor");
+        if (cSel) {
+          const current = cSel.value;
+          cSel.innerHTML =
+            '<option value="">All Contractors</option>' +
+            this.contractors
+              .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+              .join("");
+          cSel.value = current;
+        }
+      }
+    } catch {
+      // Non-fatal; table load still reports errors if backend is unreachable.
+    }
+  },
+
   async loadRequests() {
     const tbody = document.getElementById("maintenanceTableBody");
     const loading = document.getElementById("maintenanceLoading");
     const empty = document.getElementById("maintenanceEmpty");
     const errBox = document.getElementById("maintenanceError");
+    const countLabel = document.getElementById("maintMatchCount");
+    const pageInfo = document.getElementById("maintPageInfo");
+    const prevBtn = document.getElementById("maintPrevPageBtn");
+    const nextBtn = document.getElementById("maintNextPageBtn");
 
     errBox.classList.add("d-none");
     empty.classList.add("d-none");
@@ -91,8 +223,32 @@ const MaintenanceUI = {
     loading.classList.remove("d-none");
 
     try {
-      const data = await apiRequest("/maintenance");
+      const params = new URLSearchParams({
+        sort_by: this.filters.sort_by,
+        sort_dir: this.filters.sort_dir,
+        page: String(this.filters.page),
+        per_page: String(this.filters.per_page),
+      });
+      if (this.filters.search) params.set("search", this.filters.search);
+      if (this.filters.unit_id) params.set("unit_id", this.filters.unit_id);
+      if (this.filters.status) params.set("status", this.filters.status);
+      if (this.filters.priority) params.set("priority", this.filters.priority);
+      if (this.filters.contractor_id) params.set("contractor_id", this.filters.contractor_id);
+
+      const data = await apiRequest(`/maintenance?${params.toString()}`);
       this.requests = data.requests || [];
+      const total = data.total ?? this.requests.length;
+      const page = data.page ?? 1;
+      const totalPages = data.total_pages ?? 1;
+
+      if (countLabel) {
+        countLabel.textContent = `${total} matching request${total === 1 ? "" : "s"}`;
+      }
+      if (pageInfo) {
+        pageInfo.textContent = `Page ${page} of ${totalPages}`;
+      }
+      if (prevBtn) prevBtn.disabled = page <= 1;
+      if (nextBtn) nextBtn.disabled = page >= totalPages;
 
       if (this.requests.length === 0) {
         empty.classList.remove("d-none");

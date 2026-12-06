@@ -33,6 +33,67 @@
       </header>
 
       <main class="content-container">
+        <!-- Dashboard View (Manager & Contractor) -->
+        <section id="view-dashboard" class="d-none">
+          <div id="dashboardError" class="alert alert-danger d-none py-2 small"></div>
+          <div id="dashboardLoading" class="text-center py-4 text-muted d-none">Loading dashboard...</div>
+          <div id="dashboardContent" class="d-none">
+            <div class="row g-3 mb-4">
+              <div class="col-sm-6 col-xl-3">
+                <div class="saas-card p-3">
+                  <div class="small text-muted">Open Maintenance Requests</div>
+                  <div id="kpiOpenRequests" class="h3 fw-bold mb-0 mt-1">0</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3 manager-only-kpi">
+                <div class="saas-card p-3">
+                  <div class="small text-muted">Units Overdue This Month</div>
+                  <div id="kpiOverdueUnits" class="h3 fw-bold text-danger mb-0 mt-1">0</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="saas-card p-3">
+                  <div class="small text-muted">Resolved This Week</div>
+                  <div id="kpiResolvedWeek" class="h3 fw-bold text-success mb-0 mt-1">0</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3 manager-only-kpi">
+                <div class="saas-card p-3">
+                  <div class="small text-muted">Rent Collected This Month</div>
+                  <div id="kpiCollectedMonth" class="h3 fw-bold text-primary mb-0 mt-1">₹0.00</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3 contractor-only-kpi d-none">
+                <div class="saas-card p-3">
+                  <div class="small text-muted">Total Assigned Requests</div>
+                  <div id="kpiContractorAssigned" class="h3 fw-bold text-primary mb-0 mt-1">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-lg-4">
+                <div class="saas-card p-3 h-100">
+                  <h2 class="h6 fw-semibold mb-3">Requests by Status</h2>
+                  <div style="height: 240px;"><canvas id="chartByStatus"></canvas></div>
+                </div>
+              </div>
+              <div class="col-lg-4 manager-only-chart">
+                <div class="saas-card p-3 h-100">
+                  <h2 class="h6 fw-semibold mb-3">Requests by Contractor</h2>
+                  <div style="height: 240px;"><canvas id="chartByContractor"></canvas></div>
+                </div>
+              </div>
+              <div class="col-lg-4" id="weeklyChartCol">
+                <div class="saas-card p-3 h-100">
+                  <h2 class="h6 fw-semibold mb-3">Resolved Per Week (Last 8 Weeks)</h2>
+                  <div style="height: 240px;"><canvas id="chartResolvedWeekly"></canvas></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- Units View (Manager Only) -->
         <section id="view-units" class="d-none">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -242,11 +303,61 @@
           </div>
 
           <div class="saas-card p-3">
+            <div class="row g-2 align-items-end mb-3">
+              <div class="col-md-4">
+                <label for="maintSearchInput" class="form-label small text-muted mb-1">Search Description</label>
+                <input id="maintSearchInput" type="search" class="form-control form-control-sm" placeholder="Search repair description..." />
+              </div>
+              <div class="col-6 col-md-2">
+                <label for="maintFilterUnit" class="form-label small text-muted mb-1">Unit</label>
+                <select id="maintFilterUnit" class="form-select form-select-sm"><option value="">All Units</option></select>
+              </div>
+              <div class="col-6 col-md-2">
+                <label for="maintFilterStatus" class="form-label small text-muted mb-1">Status</label>
+                <select id="maintFilterStatus" class="form-select form-select-sm">
+                  <option value="">All Statuses</option>
+                  <option value="Reported">Reported</option>
+                  <option value="Triaged">Triaged</option>
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-2">
+                <label for="maintFilterPriority" class="form-label small text-muted mb-1">Priority</label>
+                <select id="maintFilterPriority" class="form-select form-select-sm">
+                  <option value="">All Priorities</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+              </div>
+              <div id="maintFilterContractorWrap" class="col-6 col-md-2">
+                <label for="maintFilterContractor" class="form-label small text-muted mb-1">Contractor</label>
+                <select id="maintFilterContractor" class="form-select form-select-sm"><option value="">All Contractors</option></select>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div id="maintMatchCount" class="small text-muted">0 matching requests</div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <select id="maintSortBy" class="form-select form-select-sm" style="width: auto;">
+                  <option value="created_at">Sort: Created Date</option>
+                  <option value="priority">Sort: Priority</option>
+                  <option value="status">Sort: Status</option>
+                </select>
+                <select id="maintSortDir" class="form-select form-select-sm" style="width: auto;">
+                  <option value="desc">Desc</option>
+                  <option value="asc">Asc</option>
+                </select>
+                <button id="maintResetFiltersBtn" type="button" class="btn btn-outline-secondary btn-sm">Reset</button>
+              </div>
+            </div>
+
             <div id="maintenanceError" class="alert alert-danger d-none py-2 small"></div>
             <div id="maintenanceLoading" class="text-center py-4 text-muted d-none">Loading maintenance requests...</div>
             <div id="maintenanceEmpty" class="empty-state d-none">
               <p class="mb-1 fw-medium">No maintenance requests found</p>
-              <p class="small mb-0">Log a new maintenance request or wait for assignments.</p>
+              <p class="small mb-0">Try adjusting your search or filters, or log a new request.</p>
             </div>
             <div class="table-responsive">
               <table class="table table-hover align-middle mb-0">
@@ -264,6 +375,14 @@
                 </thead>
                 <tbody id="maintenanceTableBody"></tbody>
               </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+              <span id="maintPageInfo" class="small text-muted">Page 1 of 1</span>
+              <div class="btn-group btn-group-sm">
+                <button id="maintPrevPageBtn" type="button" class="btn btn-outline-secondary">Previous</button>
+                <button id="maintNextPageBtn" type="button" class="btn btn-outline-secondary">Next</button>
+              </div>
             </div>
           </div>
         </section>
@@ -287,6 +406,34 @@
                   </tr>
                 </thead>
                 <tbody id="contractorsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Rent Alerts View (Manager Only) -->
+        <section id="view-alerts" class="d-none">
+          <div id="rentAlertsInfo" class="alert alert-info py-2 small mb-3">Loading rent alert status...</div>
+          <div id="rentAlertsError" class="alert alert-danger d-none py-2 small"></div>
+          <div class="saas-card p-3">
+            <div id="rentAlertsEmpty" class="empty-state d-none">
+              <p class="mb-1 fw-medium">No active rent alerts</p>
+              <p class="small mb-0">All units are matched, within the grace period, or dismissed for this month.</p>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Unit</th>
+                    <th>Tenant</th>
+                    <th>Monthly Rent</th>
+                    <th>Paid</th>
+                    <th>Shortfall</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="rentAlertsBody"></tbody>
               </table>
             </div>
           </div>
@@ -566,8 +713,10 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
   <script src="js/units.js"></script>
   <script src="js/rent.js"></script>
   <script src="js/maintenance.js"></script>
@@ -576,10 +725,12 @@
       const user = await initDashboardShell();
       if (!user) return;
 
+      const dashboardView = document.getElementById("view-dashboard");
       const unitsView = document.getElementById("view-units");
       const rentView = document.getElementById("view-rent");
       const bulkRentView = document.getElementById("view-bulk-rent");
       const reportsView = document.getElementById("view-reports");
+      const alertsView = document.getElementById("view-alerts");
       const maintenanceView = document.getElementById("view-maintenance");
       const contractorsView = document.getElementById("view-contractors");
       const placeholderView = document.getElementById("view-placeholder");
@@ -589,19 +740,26 @@
       if (user.role === "manager") {
         UnitsUI.init();
         RentUI.init();
+        RentUI.refreshAlertBadge();
       } else {
-        // Ensure contractor cannot view manager-only unit, rent, or contractor-admin UI
-        [unitsView, rentView, bulkRentView, reportsView, contractorsView].forEach((el) => {
+        // Ensure contractor cannot view manager-only unit, rent, alerts, or contractor-admin UI
+        [unitsView, rentView, bulkRentView, reportsView, alertsView, contractorsView].forEach((el) => {
           if (el) el.remove();
         });
+        document.querySelectorAll(".manager-only-kpi, .manager-only-chart").forEach((el) => el.remove());
+        document.querySelectorAll(".contractor-only-kpi").forEach((el) => el.classList.remove("d-none"));
+        const weeklyCol = document.getElementById("weeklyChartCol");
+        if (weeklyCol) weeklyCol.className = "col-lg-8";
       }
 
       const hideAllViews = () => {
         [
+          dashboardView,
           unitsView,
           rentView,
           bulkRentView,
           reportsView,
+          alertsView,
           maintenanceView,
           contractorsView,
           placeholderView,
@@ -616,7 +774,11 @@
         });
         hideAllViews();
 
-        if (viewId === "units" && user.role === "manager") {
+        if (viewId === "dashboard") {
+          pageTitle.textContent = user.role === "contractor" ? "My Dashboard" : "Dashboard";
+          dashboardView.classList.remove("d-none");
+          DashboardUI.loadDashboard(user);
+        } else if (viewId === "units" && user.role === "manager") {
           pageTitle.textContent = "Properties / Units";
           unitsView.classList.remove("d-none");
           UnitsUI.loadUnits();
@@ -627,6 +789,10 @@
         } else if (viewId === "bulk-rent" && user.role === "manager") {
           pageTitle.textContent = "Bulk Payments";
           bulkRentView.classList.remove("d-none");
+        } else if (viewId === "alerts" && user.role === "manager") {
+          pageTitle.textContent = "Rent Alerts";
+          alertsView.classList.remove("d-none");
+          RentUI.loadAlertsView();
         } else if (viewId === "reports" && user.role === "manager") {
           pageTitle.textContent = "Reports";
           reportsView.classList.remove("d-none");
@@ -638,17 +804,10 @@
           pageTitle.textContent =
             user.role === "contractor" ? "Assigned Requests" : "Maintenance Requests";
           maintenanceView.classList.remove("d-none");
+          MaintenanceUI.loadFilterOptions();
           MaintenanceUI.loadRequests();
         } else {
           placeholderView.classList.remove("d-none");
-          const activeLink = document.querySelector(`#sidebarNav .nav-link[data-view="${viewId}"]`);
-          const label = activeLink ? activeLink.innerText.trim() : "Workspace";
-          pageTitle.textContent = label;
-          document.getElementById("placeholderTitle").textContent = label;
-          document.getElementById("placeholderDesc").textContent =
-            user.role === "contractor"
-              ? "Contractor dashboard KPIs and charts will be added in Session 5."
-              : "Dashboard KPIs, charts, search filters, and rent alerts will be added in Session 5.";
         }
       };
 
@@ -659,7 +818,7 @@
         });
       });
 
-      switchView(user.role === "manager" ? "units" : "maintenance");
+      switchView("dashboard");
     });
   </script>
 </body>
