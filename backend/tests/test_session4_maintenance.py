@@ -108,7 +108,12 @@ class FakeMaintCursor:
 
         if "from units where is_archived = 0" in norm:
             self._results = [
-                {"id": u["id"], "unit_number": u["unit_number"], "address": u["address"]}
+                {
+                    "id": u["id"],
+                    "unit_number": u["unit_number"],
+                    "address": u["address"],
+                    "is_archived": u["is_archived"],
+                }
                 for u in sorted(self.store.units, key=lambda x: x["unit_number"])
                 if u["is_archived"] == 0
             ]
@@ -303,6 +308,21 @@ class FakeMaintCursor:
                     creator = next(u for u in self.store.users if u["id"] == r["created_by"])
                     rows.append({**r, "created_by_name": creator["name"]})
             self._results = rows
+            return
+
+        if "select count(*) as total from maintenance_requests mr" in norm:
+            rows = list(self.store.requests)
+            if "ra_scope.contractor_id = %s" in norm:
+                cid = int(params[0])
+                rows = [
+                    r
+                    for r in rows
+                    if any(
+                        a["request_id"] == r["id"] and a["contractor_id"] == cid
+                        for a in self.store.assignments
+                    )
+                ]
+            self._results = [{"total": len(rows)}]
             return
 
         if "from maintenance_requests mr" in norm:
