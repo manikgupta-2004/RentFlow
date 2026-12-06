@@ -52,3 +52,75 @@ def is_month_overdue(billing_month_date, today=None, grace_period_days=5):
     ref_today = today or date.today()
     cutoff = billing_month_date + timedelta(days=int(grace_period_days))
     return ref_today >= cutoff
+
+
+def get_active_rent_alerts(cursor, grace_period_days, ref_date=None):
+    """Return active (non-dismissed) rent alerts for the current month past grace period."""
+    today = ref_date or date.today()
+    month_date = date(today.year, today.month, 1)
+    past_grace = is_month_overdue(
+        month_date, today=today, grace_period_days=grace_period_days
+    )
+
+    if not past_grace:
+        return {
+            "billing_month": month_date.isoformat()[:7],
+            "past_grace_period": False,
+            "grace_period_days": int(grace_period_days),
+            "count": 0,
+            "alerts": [],
+        }
+
+    cursor.execute(
+        """
+        SELECT
+            u.id AS unit_id,
+            u.unit_number,
+            u.address,
+            u.tenant_name,
+            u.monthly_rent,
+            rp.amount_paid,
+            rp.classification
+        FROM units u
+        LEFT JOIN rent_payments rp
+            ON rp.unit_id = u.id AND rp.billing_month = %s
+        LEFT JOIN rent_alert_dismissals rad
+            ON rad.unit_id = u.id AND rad.billing_month = %s
+        WHERE u.is_archived = 0
+          AND (rp.id IS NULL OR rp.classification = 'underpaid')
+          AND rad.id IS NULL
+        ORDER BY u.unit_number ASC
+        """,
+        (month_date, month_date),
+    )
+
+    alerts = []
+    for row in cursor.fetchall():
+        monthly_rent = Decimal(str(row["monthly_rent"])).quantize(Decimal("0.01"))
+        paid = (
+            Decimal(str(row["amount_paid"])).quantize(Decimal("0.01"))
+            if row["amount_paid"] is not None
+            else Decimal("0.00")
+        )
+        shortfall = max(Decimal("0.00"), monthly_rent - paid)
+        alerts.append(
+            {
+                "unit_id": row["unit_id"],
+                "unit_number": row["unit_number"],
+                "address": row["address"],
+                "tenant_name": row["tenant_name"],
+                "monthly_rent": float(monthly_rent),
+                "amount_paid": float(paid),
+                "shortfall": float(shortfall),
+                "status": "underpaid" if row["classification"] == "underpaid" else "unpaid",
+                "billing_month": month_date.isoformat()[:7],
+            }
+        )
+
+    return {
+        "billing_month": month_date.isoformat()[:7],
+        "past_grace_period": True,
+        "grace_period_days": int(grace_period_days),
+        "count": len(alerts),
+        "alerts": alerts,
+    }

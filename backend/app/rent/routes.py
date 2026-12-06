@@ -10,6 +10,7 @@ from ..auth import role_required
 from ..db import db_cursor
 from .service import (
     classify_rent_payment,
+    get_active_rent_alerts,
     is_month_overdue,
     parse_billing_month,
     parse_positive_money,
@@ -524,4 +525,96 @@ def export_rent_roll_csv():
         headers={
             "Content-Disposition": f"attachment; filename=rent-roll-{month_label}.csv"
         },
+    )
+
+
+def _resolve_ref_date():
+    raw_as_of = request.args.get("as_of")
+    if raw_as_of and current_app.config.get("TESTING"):
+        try:
+            return date.fromisoformat(raw_as_of.strip())
+        except ValueError as exc:
+            raise ValueError("as_of must be formatted as YYYY-MM-DD") from exc
+    return date.today()
+
+
+@rent_bp.get("/alerts")
+@role_required("manager")
+def get_alerts():
+    """Return active overdue/unmatched rent alerts past the grace period (Manager only)."""
+    try:
+        ref_date = _resolve_ref_date()
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    grace_days = current_app.config["RENT_GRACE_PERIOD_DAYS"]
+    with db_cursor(dictionary=True) as (_conn, cursor):
+        result = get_active_rent_alerts(cursor, grace_days, ref_date=ref_date)
+
+    return jsonify(result), 200
+
+
+@rent_bp.post("/alerts/dismiss")
+@role_required("manager")
+def dismiss_alert():
+    """Dismiss a unit's rent alert for a specific billing month only (Manager only)."""
+    data = request.get_json(silent=True) or {}
+    try:
+        unit_id = int(data.get("unit_id"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Valid unit_id is required"}), 400
+
+    try:
+        ref_date = _resolve_ref_date()
+        if data.get("billing_month"):
+            month_date = parse_billing_month(data.get("billing_month"))
+        else:
+            month_date = date(ref_date.year, ref_date.month, 1)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    grace_days = current_app.config["RENT_GRACE_PERIOD_DAYS"]
+    if not is_month_overdue(month_date, today=ref_date, grace_period_days=grace_days):
+        return (
+            jsonify(
+                {"error": "Cannot dismiss an alert before the month's grace period passes"}
+            ),
+            400,
+        )
+
+    with db_cursor(dictionary=True, commit=True) as (_conn, cursor):
+        cursor.execute(
+            "SELECT id, is_archived FROM units WHERE id = %s",
+            (unit_id,),
+        )
+        unit = cursor.fetchone()
+        if not unit:
+            return jsonify({"error": "Unit not found"}), 404
+        if unit["is_archived"]:
+            return jsonify({"error": "Archived units do not have active rent alerts"}), 400
+
+        try:
+            cursor.execute(
+                """
+                INSERT INTO rent_alert_dismissals (unit_id, billing_month, dismissed_by)
+                VALUES (%s, %s, %s)
+                """,
+                (unit_id, month_date, g.current_user["id"]),
+            )
+        except IntegrityError:
+            pass  # Already dismissed for this month
+
+        updated_alerts = get_active_rent_alerts(cursor, grace_days, ref_date=ref_date)
+
+    return (
+        jsonify(
+            {
+                "dismissed": {
+                    "unit_id": unit_id,
+                    "billing_month": month_date.isoformat()[:7],
+                },
+                **updated_alerts,
+            }
+        ),
+        200,
     )
