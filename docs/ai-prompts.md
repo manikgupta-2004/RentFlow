@@ -49,3 +49,14 @@ The assistant implemented `backend/app/maintenance/service.py` and `routes.py`, 
 
 ### What you corrected
 Ensured contractors use a dedicated rent-free `/api/maintenance/unit-options` endpoint (rather than `/api/units`) so Goal 3 request creation never exposes `monthly_rent`, and added explicit `403` route handlers on `PUT`/`PATCH`/`DELETE` `/api/maintenance/<id>/history` alongside the MySQL triggers. Also updated contractor currency feedback from Session 3 (`USD` -> `INR ₹`) in `decisions.md`.
+
+## Session 5 — Server-side search/filter, Dashboard Chart.js, and Rent Alerts
+
+### Prompt
+Asked the assistant to start Session 5: implement server-side maintenance search/filtering/sorting/pagination (Goal 6), real-DB Dashboard KPIs and Chart.js visualizations (Goal 8), and grace-period Rent Alerts with navigation badge and monthly dismissal/reappearance (Goal 10).
+
+### What you got
+The assistant extended `GET /api/maintenance` with SQL `LIKE`, filters, whitelisted `FIELD()` sorting, and `LIMIT/OFFSET` pagination; created `backend/app/dashboard/routes.py` with role-scoped KPIs and 3 Chart.js datasets; added `/api/rent/alerts` and `/api/rent/alerts/dismiss` in `backend/app/rent/routes.py`; built `frontend/js/dashboard.js` and updated `dashboard.html`, `maintenance.js`, and `rent.js`; and added live MySQL integration tests in `backend/tests/test_session5_search_dashboard_alerts.py`.
+
+### What you corrected
+On the first run of `test_session5_search_dashboard_alerts.py`, `setUp` threw `RuntimeError: Working outside of application context` because `db_cursor()` accesses `current_app`, and `maintenance_history` also needed to be truncated between tests. Wrapped `setUp` in `with self.app.app_context():` and added `maintenance_history` to the `TRUNCATE` list; all 20 tests then passed.

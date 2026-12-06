@@ -107,3 +107,26 @@
 - **Solutions:**
   1. Added `GET /api/maintenance/unit-options` returning only `id`, `unit_number`, and `address` for active units.
 - **Git commit references:** `09a03ac`, `2931b16`, `721b6fa` (plus Session 4 `docs/` commit pushed to `main`).
+
+## Session 5
+- **Date:** 2026-12-06
+- **Session:** Session 5 — Search/Filtering, Dashboard Chart.js & Rent Alerts
+- **Start time:** 21:46 IST
+- **End time:** 21:54 IST
+- **Actual duration:** ~8 minutes (estimated target: 2 hours)
+- **Tasks performed:**
+  - Extended `GET /api/maintenance` with server-side description search (`LIKE`), filters (`unit_id`, `status`, `priority`, `contractor_id`), whitelisted sorting (`created_at`, `priority`, `status`), `LIMIT/OFFSET` pagination, and `total` match count.
+  - Implemented `backend/app/dashboard/routes.py` (`GET /api/dashboard/summary`) returning real MySQL KPIs (`open_requests`, `overdue_units_this_month`, `requests_resolved_this_week`, `total_rent_collected_this_month`) and 3 Chart.js datasets (`by_status`, `by_contractor`, `resolved_last_8_weeks`) for managers, and maintenance-only scoped metrics for contractors.
+  - Added `get_active_rent_alerts()` in `backend/app/rent/service.py` and `/api/rent/alerts` + `/api/rent/alerts/dismiss` in `backend/app/rent/routes.py` with month-specific dismissal persistence.
+  - Built `frontend/js/dashboard.js` (Chart.js integration) and updated `frontend/dashboard.html`, `frontend/js/maintenance.js`, and `frontend/js/rent.js` with filter/pagination controls, live alert badge, and Rent Alerts management UI.
+  - Created and ran live MySQL integration tests in `backend/tests/test_session5_search_dashboard_alerts.py`.
+- **Files changed:**
+  - Modified: `backend/app/__init__.py`, `backend/app/maintenance/routes.py`, `backend/app/rent/routes.py`, `backend/app/rent/service.py`, `frontend/dashboard.html`, `frontend/js/maintenance.js`, `frontend/js/rent.js`, `backend/tests/test_session4_maintenance.py`, `docs/decisions.md`, `docs/plan.md`, `docs/ai-prompts.md`, `docs/work-log.md`
+  - Created: `backend/app/dashboard/__init__.py`, `backend/app/dashboard/routes.py`, `frontend/js/dashboard.js`, `backend/tests/test_session5_search_dashboard_alerts.py`
+- **Tests executed:**
+  - `./venv/bin/python -m unittest discover -s backend/tests -v`: 20 tests ran in 16.377s, all passed (`OK`), including 3 live MySQL 26.7.0 integration tests in `test_session5_search_dashboard_alerts.py` verifying multi-page search/filter/sort, dashboard KPIs/charts & contractor isolation, and rent alert dismissal + next-month reappearance.
+- **Problems encountered:**
+  1. Initial `Session5LiveMySQLTests.setUp` raised `RuntimeError: Working outside of application context` when calling `db_cursor()` directly.
+- **Solutions:**
+  1. Wrapped `db_cursor()` table reset in `with self.app.app_context():` and re-ran all 20 tests cleanly.
+- **Git commit references:** `8a2c410`, `49d67ce`, `d213e63`, `17c66e3` (plus Session 5 `docs/` commit pushed to `main`).

@@ -24,7 +24,8 @@ Answer each of these, in your own words.
   - **Session 2:** Estimated ~2 hours. Actual duration: ~20 minutes (`15:20`–`15:24 IST` coding/tests + `15:52`–`16:08 IST` local MySQL setup, `schema.sql` load, and live browser verification).
   - **Session 3:** Estimated ~2 hours. Actual duration: ~4 minutes (`16:39`–`16:43 IST`, verified with 13 unit/stub tests + live MySQL integration smoke check).
   - **Session 4:** Estimated ~2 hours. Actual duration: ~4 minutes (`13:27`–`13:31 IST`, verified with 17 unit/stub tests + live MySQL trigger and lifecycle smoke check).
-  - *(Sessions 5–6 will be recorded here as each session completes.)*
+  - **Session 5:** Estimated ~2 hours. Actual duration: ~7 minutes (`21:46`–`21:53 IST`, verified with 20 total tests including live MySQL integration suites for search/filter/pagination, dashboard KPIs/charts, and alert dismissal/reappearance).
+  - *(Session 6 will be recorded here upon completion.)*
 
 - **What did you cut when you ran short?**
   - Nothing cut from the 10 mandatory goals. All optional stretch ideas (tenant portal, photo attachments, contractor ratings, preventive schedules, late fees, utility billing, checklists) were excluded upfront to protect quality on the 10 core goals.

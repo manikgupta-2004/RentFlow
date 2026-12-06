@@ -53,3 +53,9 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Rejected:** Hardcoding plain numbers without currency formatting.
 - **Why:** Standardized formatting improves readability across KPIs and rent tables.
 - **Later reversed:** After testing the live UI with local property rents (`Apt 101`, `Apt 102` in Janakpuri), switched `formatCurrency()` to `en-IN` / `INR` (`₹`) and updated all labels in commit `d008740` to match Indian Rupee rent amounts.
+
+## Decision 9 — Month-scoped `rent_alert_dismissals` and testing-only `as_of` date override
+
+- **Chose:** Recording alert dismissals as `(unit_id, billing_month)` pairs in `rent_alert_dismissals` and allowing an optional `?as_of=YYYY-MM-DD` date parameter only when `app.config["TESTING"]` is enabled.
+- **Rejected:** Adding a boolean `alert_dismissed` column on `units`, or keeping date overrides enabled in production.
+- **Why:** A boolean on `units` would permanently suppress alerts in future months (violating Goal 10), whereas keying dismissals by `(unit_id, billing_month)` automatically causes alerts to reappear after the grace period in later months. Restricting `as_of` behind `TESTING` lets integration tests verify month rollovers deterministically without exposing date spoofing in production.
