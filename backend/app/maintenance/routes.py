@@ -1,5 +1,6 @@
 """Maintenance requests, lifecycle transitions, contractor assignments, and immutable history routes."""
 
+import math
 from flask import Blueprint, g, jsonify, request
 from mysql.connector import IntegrityError
 
@@ -8,6 +9,7 @@ from ..db import db_cursor
 from .service import (
     append_history,
     normalize_priority,
+    normalize_status,
     validate_status_transition,
 )
 
@@ -133,14 +135,16 @@ def _authorize_request_access(cursor, req_id, user):
 @maintenance_bp.get("/unit-options")
 @role_required("manager", "contractor")
 def unit_options():
-    """Return active unit IDs, numbers, and addresses without exposing any rent data."""
+    """Return unit IDs, numbers, and addresses without exposing any rent data."""
+    include_archived = (request.args.get("include_archived") or "false").lower() == "true"
+    where_sql = "" if include_archived else "WHERE is_archived = 0"
     with db_cursor(dictionary=True) as (_conn, cursor):
         cursor.execute(
-            """
-            SELECT id, unit_number, address
+            f"""
+            SELECT id, unit_number, address, is_archived
             FROM units
-            WHERE is_archived = 0
-            ORDER BY unit_number ASC
+            {where_sql}
+            ORDER BY is_archived ASC, unit_number ASC
             """
         )
         units = [
@@ -148,6 +152,7 @@ def unit_options():
                 "id": u["id"],
                 "unit_number": u["unit_number"],
                 "address": u["address"],
+                "is_archived": bool(u["is_archived"]),
             }
             for u in cursor.fetchall()
         ]
@@ -157,20 +162,106 @@ def unit_options():
 @maintenance_bp.get("")
 @role_required("manager", "contractor")
 def list_requests():
-    """List maintenance requests scoped to viewer's permissions."""
+    """List maintenance requests with server-side search, filters, sorting, and pagination."""
     user = g.current_user
+    conditions = []
     params = []
-    where_clause = ""
+
     if user["role"] == "contractor":
-        where_clause = """
-            WHERE EXISTS (
+        conditions.append(
+            """
+            EXISTS (
                 SELECT 1 FROM request_assignments ra_scope
                 WHERE ra_scope.request_id = mr.id AND ra_scope.contractor_id = %s
             )
-        """
+            """
+        )
         params.append(user["id"])
 
+    search = (request.args.get("search") or "").strip()
+    if search:
+        conditions.append("mr.description LIKE %s")
+        params.append(f"%{search}%")
+
+    raw_unit_id = request.args.get("unit_id")
+    if raw_unit_id:
+        try:
+            conditions.append("mr.unit_id = %s")
+            params.append(int(raw_unit_id))
+        except ValueError:
+            return jsonify({"error": "unit_id must be an integer"}), 400
+
+    raw_status = (request.args.get("status") or "").strip()
+    if raw_status:
+        try:
+            conditions.append("mr.status = %s")
+            params.append(normalize_status(raw_status))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    raw_priority = (request.args.get("priority") or "").strip()
+    if raw_priority:
+        try:
+            conditions.append("mr.priority = %s")
+            params.append(normalize_priority(raw_priority))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    raw_contractor_id = request.args.get("contractor_id")
+    if raw_contractor_id:
+        try:
+            cid = int(raw_contractor_id)
+        except ValueError:
+            return jsonify({"error": "contractor_id must be an integer"}), 400
+        conditions.append(
+            """
+            EXISTS (
+                SELECT 1 FROM request_assignments ra_filter
+                WHERE ra_filter.request_id = mr.id AND ra_filter.contractor_id = %s
+            )
+            """
+        )
+        params.append(cid)
+
+    sort_by = (request.args.get("sort_by") or "created_at").strip().lower()
+    sort_dir = (request.args.get("sort_dir") or "desc").strip().lower()
+    if sort_dir not in ("asc", "desc"):
+        return jsonify({"error": "sort_dir must be 'asc' or 'desc'"}), 400
+
+    dir_sql = "ASC" if sort_dir == "asc" else "DESC"
+    sort_columns = {
+        "created_at": f"mr.created_at {dir_sql}, mr.id {dir_sql}",
+        "priority": f"FIELD(mr.priority, 'low', 'medium', 'high', 'urgent') {dir_sql}, mr.created_at DESC, mr.id DESC",
+        "status": f"FIELD(mr.status, 'Reported', 'Triaged', 'Scheduled', 'Resolved') {dir_sql}, mr.created_at DESC, mr.id DESC",
+    }
+    if sort_by not in sort_columns:
+        return jsonify({"error": "sort_by must be created_at, priority, or status"}), 400
+    order_sql = sort_columns[sort_by]
+
+    try:
+        page = int(request.args.get("page") or 1)
+        per_page = int(request.args.get("per_page") or 10)
+    except ValueError:
+        return jsonify({"error": "page and per_page must be integers"}), 400
+
+    if page < 1:
+        return jsonify({"error": "page must be >= 1"}), 400
+    per_page = max(1, min(per_page, 50))
+    offset = (page - 1) * per_page
+
+    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+
     with db_cursor(dictionary=True) as (_conn, cursor):
+        cursor.execute(
+            f"""
+            SELECT COUNT(*) AS total
+            FROM maintenance_requests mr
+            {where_clause}
+            """,
+            tuple(params),
+        )
+        total = cursor.fetchone()["total"]
+
         cursor.execute(
             f"""
             SELECT mr.id, mr.unit_id, u.unit_number, u.address AS unit_address,
@@ -181,9 +272,10 @@ def list_requests():
             JOIN units u ON u.id = mr.unit_id
             JOIN users creator ON creator.id = mr.created_by
             {where_clause}
-            ORDER BY mr.created_at DESC, mr.id DESC
+            ORDER BY {order_sql}
+            LIMIT %s OFFSET %s
             """,
-            tuple(params),
+            tuple(params + [per_page, offset]),
         )
         rows = cursor.fetchall()
         assignments_map = _fetch_assignments_map(cursor, [r["id"] for r in rows])
@@ -191,7 +283,19 @@ def list_requests():
     requests_list = [
         _serialize_request(r, assignments_map.get(r["id"], [])) for r in rows
     ]
-    return jsonify({"requests": requests_list, "total": len(requests_list)}), 200
+    total_pages = max(1, math.ceil(total / per_page)) if total > 0 else 1
+    return (
+        jsonify(
+            {
+                "requests": requests_list,
+                "total": total,
+                "page": page,
+                "per_page": per_page,
+                "total_pages": total_pages,
+            }
+        ),
+        200,
+    )
 
 
 @maintenance_bp.get("/<int:req_id>")
