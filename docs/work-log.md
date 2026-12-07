@@ -153,3 +153,4 @@
 - **Solutions:**
   1. Left `requirements.txt` unchanged and documented `gunicorn` in `docs/deployment.md` to confirm with the user before adding and deploying.
 - **Git commit references:** `7637a5f`, `b978e63`, `1ee1fb4` (plus Session 6 `docs/` & `SUBMISSION.md` commit pushed to `main`).
+- **Session 6 UI follow-up (21:46–21:49 IST):** Added responsive RentFlow Home landing page (`frontend/index.html`), custom apartment building SVG illustration (`frontend/assets/rentflow-building.svg`), dedicated role-aware `frontend/login.html`, and updated auth redirects in `api.js`/`auth.js`.

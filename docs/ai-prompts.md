@@ -71,3 +71,14 @@ The assistant built `backend/sql/seed_demo.py` (idempotent manager + 3 contracto
 
 ### What you corrected
 Held off adding `gunicorn` directly to `backend/requirements.txt` until user confirmation (per the project rule to explain any new library before introducing it) and documented it clearly in `docs/deployment.md` for Render production deployment.
+
+## Home landing page & role portals
+
+### Prompt
+Asked the assistant to add a Home page introducing RentFlow with a brief description, a picture of a small residential building, and clear login/registration entry buttons for both Property Owners/Managers and Contractors.
+
+### What you got
+The assistant turned `frontend/index.html` into a responsive landing page with a custom vector building illustration (`frontend/assets/rentflow-building.svg`) and role-specific Owner/Manager & Contractor portal cards, moved the sign-in/bootstrap form to `frontend/login.html` with a role tab switcher, and updated redirects in `api.js` and `auth.js`.
+
+### What you corrected
+Image generation hit a server capacity 503 error, so the assistant built a clean crisp local SVG illustration (`rentflow-building.svg`) instead, and kept registration behind bootstrap + manager-only API rules so adding Owner/Contractor portal buttons never introduced an unauthenticated privilege escalation hole.
