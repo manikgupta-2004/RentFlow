@@ -1,5 +1,5 @@
 /**
- * Login page controller & dashboard authentication/navigation shell.
+ * Home page, split-screen Owner/Contractor portals, and dashboard shell controller.
  */
 
 const MANAGER_NAV = [
@@ -24,16 +24,17 @@ function initHomePage() {
   const navActions = document.getElementById("homeNavActions");
   if (token && user && navActions) {
     navActions.innerHTML = `
-      <span class="small text-muted d-none d-md-inline">Signed in as <strong>${escapeHtml(user.name)}</strong></span>
-      <a href="dashboard.html" class="btn btn-primary btn-sm fw-semibold">Open Dashboard</a>
+      <span class="small text-muted d-none d-md-inline">Signed in as <strong>${escapeHtml(
+        user.name
+      )}</strong></span>
+      <a href="dashboard.html" class="btn btn-primary btn-sm px-3 fw-semibold">Open Dashboard</a>
     `;
   }
 }
 
-function initLoginPage() {
+function initPortalLoginPage(expectedRole) {
   const params = new URLSearchParams(window.location.search);
-  const roleHint = (params.get("role") || "manager").toLowerCase();
-  const modeHint = (params.get("mode") || "login").toLowerCase();
+  const initialTab = (params.get("tab") || "signin").toLowerCase();
 
   const existingToken = AuthStore.getToken();
   if (existingToken) {
@@ -45,50 +46,62 @@ function initLoginPage() {
       .catch(() => AuthStore.clearSession());
   }
 
+  // Tab switching for Owner (signin | register) or Contractor (signin | info)
+  const tabButtons = document.querySelectorAll("[data-auth-tab]");
+  const signInPane =
+    document.getElementById("ownerSignInPane") ||
+    document.getElementById("contractorSignInPane");
+  const secondaryPane =
+    document.getElementById("ownerRegisterPane") ||
+    document.getElementById("contractorInfoPane");
+
+  const setActiveTab = (tabName) => {
+    const isSecondary = tabName === "register" || tabName === "info";
+    tabButtons.forEach((btn) => {
+      const t = btn.getAttribute("data-auth-tab");
+      btn.classList.toggle("active", isSecondary ? t !== "signin" : t === "signin");
+    });
+    if (signInPane) signInPane.classList.toggle("d-none", isSecondary);
+    if (secondaryPane) secondaryPane.classList.toggle("d-none", !isSecondary);
+  };
+
+  setActiveTab(initialTab);
+  tabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => setActiveTab(btn.getAttribute("data-auth-tab")));
+  });
+
+  const switchOwnerBtn = document.getElementById("switchToOwnerSignInBtn");
+  if (switchOwnerBtn) {
+    switchOwnerBtn.addEventListener("click", () => setActiveTab("signin"));
+  }
+  const switchContractorBtn = document.getElementById("switchToContractorSignInBtn");
+  if (switchContractorBtn) {
+    switchContractorBtn.addEventListener("click", () => setActiveTab("signin"));
+  }
+
+  const bootstrapSection = document.getElementById("bootstrapSection");
+  const alreadyBootstrapped = document.getElementById("ownerAlreadyBootstrapped");
+
+  if (expectedRole === "manager") {
+    apiRequest("/auth/bootstrap-status", { skipAuth: true, skipAuthRedirect: true })
+      .then((data) => {
+        if (data.needs_bootstrap) {
+          if (bootstrapSection) bootstrapSection.classList.remove("d-none");
+          if (alreadyBootstrapped) alreadyBootstrapped.classList.add("d-none");
+        } else {
+          if (bootstrapSection) bootstrapSection.classList.add("d-none");
+          if (alreadyBootstrapped) alreadyBootstrapped.classList.remove("d-none");
+        }
+      })
+      .catch(() => {
+        if (alreadyBootstrapped) alreadyBootstrapped.classList.remove("d-none");
+      });
+  }
+
   const loginForm = document.getElementById("loginForm");
   const loginError = document.getElementById("loginError");
   const loginBtn = document.getElementById("loginSubmitBtn");
-  const emailInput = document.getElementById("loginEmail");
-  const roleTabs = document.querySelectorAll("[data-login-role]");
-  const portalHint = document.getElementById("portalRoleHint");
-  const registerInfo = document.getElementById("registerAccessNotice");
-  const bootstrapCard = document.getElementById("bootstrapSection");
-  const bootstrapForm = document.getElementById("bootstrapForm");
-  const bootstrapError = document.getElementById("bootstrapError");
-
-  const applyRoleTab = (role) => {
-    roleTabs.forEach((btn) => {
-      const active = btn.getAttribute("data-login-role") === role;
-      btn.classList.toggle("active", active);
-    });
-    if (emailInput) {
-      emailInput.placeholder =
-        role === "contractor" ? "ramesh@rentflow.demo" : "manager@rentflow.demo";
-    }
-    if (portalHint) {
-      portalHint.textContent =
-        role === "contractor"
-          ? "Contractor Portal — view assigned repairs, update job status, and add timeline notes."
-          : "Owner / Property Manager Portal — full portfolio, rent tracking, alerts, and team assignments.";
-    }
-  };
-
-  applyRoleTab(roleHint === "contractor" ? "contractor" : "manager");
-  roleTabs.forEach((btn) => {
-    btn.addEventListener("click", () => applyRoleTab(btn.getAttribute("data-login-role")));
-  });
-
-  apiRequest("/auth/bootstrap-status", { skipAuth: true, skipAuthRedirect: true })
-    .then((data) => {
-      if (data.needs_bootstrap && bootstrapCard) {
-        bootstrapCard.classList.remove("d-none");
-      } else if (modeHint === "register" && registerInfo) {
-        registerInfo.classList.remove("d-none");
-      }
-    })
-    .catch(() => {
-      // Ignore if backend is offline; login submit will surface a clear error.
-    });
+  const defaultBtnText = loginBtn ? loginBtn.textContent.trim() : "Sign In";
 
   if (loginForm) {
     loginForm.addEventListener("submit", async (e) => {
@@ -106,6 +119,19 @@ function initLoginPage() {
           skipAuth: true,
           skipAuthRedirect: true,
         });
+
+        if (expectedRole && data.user && data.user.role !== expectedRole) {
+          const targetPortal =
+            data.user.role === "contractor"
+              ? '<a href="contractor-login.html" class="alert-link">Contractor Portal</a>'
+              : '<a href="owner-login.html" class="alert-link">Owner / Manager Portal</a>';
+          const roleLabel =
+            data.user.role === "contractor" ? "Maintenance Contractor" : "Property Manager";
+          loginError.innerHTML = `This account is registered as <strong>${roleLabel}</strong>. Please sign in via the ${targetPortal}.`;
+          loginError.classList.remove("d-none");
+          return;
+        }
+
         AuthStore.saveSession(data.access_token, data.user);
         window.location.href = "dashboard.html";
       } catch (err) {
@@ -113,11 +139,13 @@ function initLoginPage() {
         loginError.classList.remove("d-none");
       } finally {
         loginBtn.disabled = false;
-        loginBtn.textContent = "Sign In";
+        loginBtn.textContent = defaultBtnText;
       }
     });
   }
 
+  const bootstrapForm = document.getElementById("bootstrapForm");
+  const bootstrapError = document.getElementById("bootstrapError");
   if (bootstrapForm) {
     bootstrapForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -151,7 +179,7 @@ function initLoginPage() {
 async function initDashboardShell() {
   const token = AuthStore.getToken();
   if (!token) {
-    window.location.href = "login.html";
+    window.location.href = "index.html";
     return null;
   }
 
@@ -162,7 +190,7 @@ async function initDashboardShell() {
     AuthStore.saveSession(token, user);
   } catch {
     AuthStore.clearSession();
-    window.location.href = "login.html";
+    window.location.href = "index.html";
     return null;
   }
 
@@ -196,7 +224,7 @@ async function initDashboardShell() {
   if (logoutBtn) {
     logoutBtn.addEventListener("click", () => {
       AuthStore.clearSession();
-      window.location.href = "login.html";
+      window.location.href = "index.html";
     });
   }
 

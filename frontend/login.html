@@ -2,80 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RentFlow — Sign In</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="css/styles.css" rel="stylesheet" />
-</head>
-<body>
-  <main class="auth-wrapper">
-    <div class="card auth-card p-4 p-md-5 bg-white">
-      <div class="mb-3">
-        <a href="index.html" class="small text-decoration-none text-muted">&larr; Back to Home</a>
-      </div>
-      <div class="mb-4 text-center">
-        <div class="brand-mark justify-content-center fs-4 mb-2">
-          <span class="brand-badge">RF</span>
-          <span>RentFlow</span>
-        </div>
-        <p class="text-muted small mb-0">Property Rental &amp; Maintenance Management</p>
-      </div>
-
-      <div class="btn-group w-100 mb-3" role="group" aria-label="Select portal role">
-        <button type="button" class="btn btn-outline-primary btn-sm active" data-login-role="manager">
-          Owner / Manager
-        </button>
-        <button type="button" class="btn btn-outline-primary btn-sm" data-login-role="contractor">
-          Contractor
-        </button>
-      </div>
-      <p id="portalRoleHint" class="small text-muted text-center mb-3"></p>
-
-      <div id="registerAccessNotice" class="alert alert-info d-none py-2 small" role="alert">
-        Workspace accounts are provisioned by the Property Manager/Owner for security. Sign in below or use your assigned credentials.
-      </div>
-      <div id="loginError" class="alert alert-danger d-none py-2 small" role="alert"></div>
-
-      <form id="loginForm" novalidate>
-        <div class="mb-3">
-          <label for="loginEmail" class="form-label fw-medium">Email address</label>
-          <input type="email" class="form-control" id="loginEmail" placeholder="manager@rentflow.demo" required />
-        </div>
-        <div class="mb-3">
-          <label for="loginPassword" class="form-label fw-medium">Password</label>
-          <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" required />
-        </div>
-        <button id="loginSubmitBtn" type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
-          Sign In
-        </button>
-      </form>
-
-      <!-- Shown only when the database has zero users -->
-      <div id="bootstrapSection" class="d-none mt-4 pt-4 border-top">
-        <h6 class="fw-semibold mb-1">First-Time Owner Setup</h6>
-        <p class="text-muted small mb-3">No users exist yet. Register the initial Property Manager / Owner account.</p>
-        <div id="bootstrapError" class="alert alert-danger d-none py-2 small" role="alert"></div>
-        <form id="bootstrapForm">
-          <div class="mb-2">
-            <input type="text" class="form-control form-control-sm" id="bootstrapName" placeholder="Full name" required />
-          </div>
-          <div class="mb-2">
-            <input type="email" class="form-control form-control-sm" id="bootstrapEmail" placeholder="Owner / Manager email" required />
-          </div>
-          <div class="mb-3">
-            <input type="password" class="form-control form-control-sm" id="bootstrapPassword" placeholder="Password (min 8 chars)" required minlength="8" />
-          </div>
-          <button type="submit" class="btn btn-outline-primary btn-sm w-100">Create Owner Account</button>
-        </form>
-      </div>
-    </div>
-  </main>
-
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/auth.js"></script>
+  <meta http-equiv="refresh" content="0; url=owner-login.html" />
+  <title>Redirecting — RentFlow</title>
   <script>
-    document.addEventListener("DOMContentLoaded", initLoginPage);
+    const params = new URLSearchParams(window.location.search);
+    const role = (params.get("role") || "").toLowerCase();
+    window.location.replace(role === "contractor" ? "contractor-login.html" : "owner-login.html");
   </script>
-</body>
+</head>
+<body></body>
 </html>

@@ -196,3 +196,27 @@ body {
   font-weight: 700;
   font-size: 0.95rem;
 }
+
+/* Split-screen Owner & Contractor Portals */
+.split-auth-shell {
+  min-height: 100vh;
+  display: flex;
+}
+
+.split-auth-banner {
+  width: 46%;
+  min-height: 100vh;
+}
+
+.split-banner-owner {
+  background: linear-gradient(155deg, #0f172a 0%, #1d4ed8 100%);
+}
+
+.split-banner-contractor {
+  background: linear-gradient(155deg, #0f172a 0%, #065f46 100%);
+}
+
+.split-auth-form {
+  flex: 1;
+  background: #ffffff;
+}
