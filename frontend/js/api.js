@@ -62,8 +62,9 @@ async function apiRequest(path, options = {}) {
 
   if (response.status === 401 && !options.skipAuthRedirect) {
     AuthStore.clearSession();
-    if (!window.location.pathname.endsWith("index.html") && window.location.pathname !== "/") {
-      window.location.href = "index.html";
+    const p = window.location.pathname;
+    if (!p.endsWith("login.html") && !p.endsWith("index.html") && p !== "/") {
+      window.location.href = "login.html";
     }
   }
 

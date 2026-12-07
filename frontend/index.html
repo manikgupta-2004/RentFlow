@@ -3,63 +3,149 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RentFlow — Sign In</title>
+  <title>RentFlow — Property Rental &amp; Maintenance Management</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="css/styles.css" rel="stylesheet" />
 </head>
-<body>
-  <main class="auth-wrapper">
-    <div class="card auth-card p-4 p-md-5 bg-white">
-      <div class="mb-4 text-center">
-        <div class="brand-mark justify-content-center fs-4 mb-2">
-          <span class="brand-badge">RF</span>
-          <span>RentFlow</span>
-        </div>
-        <p class="text-muted small mb-0">Property Rental &amp; Maintenance Management</p>
-      </div>
-
-      <div id="loginError" class="alert alert-danger d-none py-2 small" role="alert"></div>
-
-      <form id="loginForm" novalidate>
-        <div class="mb-3">
-          <label for="loginEmail" class="form-label fw-medium">Email address</label>
-          <input type="email" class="form-control" id="loginEmail" placeholder="manager@rentflow.local" required />
-        </div>
-        <div class="mb-3">
-          <label for="loginPassword" class="form-label fw-medium">Password</label>
-          <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" required />
-        </div>
-        <button id="loginSubmitBtn" type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
-          Sign In
-        </button>
-      </form>
-
-      <!-- Shown only when the database has zero users -->
-      <div id="bootstrapSection" class="d-none mt-4 pt-4 border-top">
-        <h6 class="fw-semibold mb-1">First-Time Setup</h6>
-        <p class="text-muted small mb-3">No users exist yet. Create the initial Property Manager account.</p>
-        <div id="bootstrapError" class="alert alert-danger d-none py-2 small" role="alert"></div>
-        <form id="bootstrapForm">
-          <div class="mb-2">
-            <input type="text" class="form-control form-control-sm" id="bootstrapName" placeholder="Full name" required />
-          </div>
-          <div class="mb-2">
-            <input type="email" class="form-control form-control-sm" id="bootstrapEmail" placeholder="Manager email" required />
-          </div>
-          <div class="mb-3">
-            <input type="password" class="form-control form-control-sm" id="bootstrapPassword" placeholder="Password (min 8 chars)" required minlength="8" />
-          </div>
-          <button type="submit" class="btn btn-outline-primary btn-sm w-100">Create Manager Account</button>
-        </form>
+<body class="bg-white">
+  <!-- Top Navbar -->
+  <header class="home-navbar sticky-top">
+    <div class="container py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <a href="index.html" class="brand-mark fs-4 text-decoration-none text-dark">
+        <span class="brand-badge">RF</span>
+        <span>RentFlow</span>
+      </a>
+      <div id="homeNavActions" class="d-flex align-items-center gap-2">
+        <a href="login.html?role=contractor" class="btn btn-outline-secondary btn-sm">Contractor Login</a>
+        <a href="login.html?role=manager" class="btn btn-primary btn-sm fw-semibold">Owner / Manager Login</a>
       </div>
     </div>
-  </main>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section py-5">
+    <div class="container py-lg-3">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="badge rounded-pill text-bg-primary bg-opacity-10 text-primary fw-semibold px-3 py-2 mb-3">
+            Property Rental &amp; Maintenance Platform
+          </span>
+          <h1 class="display-5 fw-bold lh-sm mb-3 text-dark">
+            Manage rental units, monthly rent, and repairs in one place.
+          </h1>
+          <p class="lead text-muted mb-4">
+            <strong>RentFlow</strong> replaces scattered spreadsheets, notebooks, and sticky notes for property
+            managers and maintenance contractors—tracking monthly rent roll, bulk payments, grace-period alerts,
+            and repair lifecycles with an immutable audit timeline.
+          </p>
+
+          <!-- Role Portals: Owner / Manager & Contractor -->
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="portal-card p-3 h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="fw-bold text-dark mb-1">Property Owner / Manager</div>
+                  <p class="small text-muted mb-3">
+                    Manage units, record &amp; bulk-import rent, export CSVs, assign contractors, and view alerts.
+                  </p>
+                </div>
+                <div class="d-grid gap-2">
+                  <a href="login.html?role=manager" class="btn btn-primary btn-sm fw-semibold">
+                    Login as Owner / Manager
+                  </a>
+                  <a href="login.html?role=manager&mode=register" class="btn btn-outline-primary btn-sm">
+                    Register Owner Setup
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-6">
+              <div class="portal-card p-3 h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="fw-bold text-dark mb-1">Maintenance Contractor</div>
+                  <p class="small text-muted mb-3">
+                    View assigned repair jobs across units, log new issues, update status, and post work notes.
+                  </p>
+                </div>
+                <div class="d-grid gap-2">
+                  <a href="login.html?role=contractor" class="btn btn-dark btn-sm fw-semibold">
+                    Login as Contractor
+                  </a>
+                  <a href="login.html?role=contractor&mode=register" class="btn btn-outline-secondary btn-sm">
+                    Register / Contractor Access
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6 text-center">
+          <img
+            src="assets/rentflow-building.svg"
+            alt="Small residential apartment building managed in RentFlow"
+            class="hero-illustration img-fluid"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What RentFlow Solves -->
+  <section class="py-5">
+    <div class="container">
+      <div class="text-center mb-4">
+        <h2 class="h4 fw-bold mb-1">Built for day-to-day property operations</h2>
+        <p class="text-muted small mb-0">Everything needed to keep rent on track and repairs moving</p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="saas-card p-4 h-100">
+            <div class="feature-pill bg-primary bg-opacity-10 text-primary mb-3">₹</div>
+            <h3 class="h6 fw-bold mb-2">Rent Roll &amp; Bulk Payments</h3>
+            <p class="small text-muted mb-0">
+              Track 1st-of-month rent due dates, classify matched, underpaid, and overpaid rows in batches,
+              and export monthly CSV rent rolls.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="saas-card p-4 h-100">
+            <div class="feature-pill bg-success bg-opacity-10 text-success mb-3">✓</div>
+            <h3 class="h6 fw-bold mb-2">Maintenance Lifecycle &amp; History</h3>
+            <p class="small text-muted mb-0">
+              Move requests from Reported → Triaged → Scheduled → Resolved with contractor assignment rules
+              and a tamper-proof activity timeline.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="saas-card p-4 h-100">
+            <div class="feature-pill bg-danger bg-opacity-10 text-danger mb-3">!</div>
+            <h3 class="h6 fw-bold mb-2">Grace-Period Alerts &amp; Analytics</h3>
+            <p class="small text-muted mb-0">
+              Spot overdue units automatically after the grace period, dismiss alerts per month, and review
+              live Chart.js portfolio insights.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-top py-3 bg-light">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center small text-muted gap-2">
+      <span>RentFlow — Property Rental &amp; Maintenance Management System</span>
+      <span>Role-Based Access Control • MySQL • Flask REST API</span>
+    </div>
+  </footer>
 
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", initLoginPage);
+    document.addEventListener("DOMContentLoaded", initHomePage);
   </script>
 </body>
 </html>

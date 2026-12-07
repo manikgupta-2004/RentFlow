@@ -18,7 +18,23 @@ const CONTRACTOR_NAV = [
   { id: "maintenance", label: "Assigned Requests" },
 ];
 
+function initHomePage() {
+  const token = AuthStore.getToken();
+  const user = AuthStore.getUser();
+  const navActions = document.getElementById("homeNavActions");
+  if (token && user && navActions) {
+    navActions.innerHTML = `
+      <span class="small text-muted d-none d-md-inline">Signed in as <strong>${escapeHtml(user.name)}</strong></span>
+      <a href="dashboard.html" class="btn btn-primary btn-sm fw-semibold">Open Dashboard</a>
+    `;
+  }
+}
+
 function initLoginPage() {
+  const params = new URLSearchParams(window.location.search);
+  const roleHint = (params.get("role") || "manager").toLowerCase();
+  const modeHint = (params.get("mode") || "login").toLowerCase();
+
   const existingToken = AuthStore.getToken();
   if (existingToken) {
     apiRequest("/auth/me", { skipAuthRedirect: true })
@@ -32,14 +48,42 @@ function initLoginPage() {
   const loginForm = document.getElementById("loginForm");
   const loginError = document.getElementById("loginError");
   const loginBtn = document.getElementById("loginSubmitBtn");
+  const emailInput = document.getElementById("loginEmail");
+  const roleTabs = document.querySelectorAll("[data-login-role]");
+  const portalHint = document.getElementById("portalRoleHint");
+  const registerInfo = document.getElementById("registerAccessNotice");
   const bootstrapCard = document.getElementById("bootstrapSection");
   const bootstrapForm = document.getElementById("bootstrapForm");
   const bootstrapError = document.getElementById("bootstrapError");
+
+  const applyRoleTab = (role) => {
+    roleTabs.forEach((btn) => {
+      const active = btn.getAttribute("data-login-role") === role;
+      btn.classList.toggle("active", active);
+    });
+    if (emailInput) {
+      emailInput.placeholder =
+        role === "contractor" ? "ramesh@rentflow.demo" : "manager@rentflow.demo";
+    }
+    if (portalHint) {
+      portalHint.textContent =
+        role === "contractor"
+          ? "Contractor Portal — view assigned repairs, update job status, and add timeline notes."
+          : "Owner / Property Manager Portal — full portfolio, rent tracking, alerts, and team assignments.";
+    }
+  };
+
+  applyRoleTab(roleHint === "contractor" ? "contractor" : "manager");
+  roleTabs.forEach((btn) => {
+    btn.addEventListener("click", () => applyRoleTab(btn.getAttribute("data-login-role")));
+  });
 
   apiRequest("/auth/bootstrap-status", { skipAuth: true, skipAuthRedirect: true })
     .then((data) => {
       if (data.needs_bootstrap && bootstrapCard) {
         bootstrapCard.classList.remove("d-none");
+      } else if (modeHint === "register" && registerInfo) {
+        registerInfo.classList.remove("d-none");
       }
     })
     .catch(() => {
@@ -107,7 +151,7 @@ function initLoginPage() {
 async function initDashboardShell() {
   const token = AuthStore.getToken();
   if (!token) {
-    window.location.href = "index.html";
+    window.location.href = "login.html";
     return null;
   }
 
@@ -118,7 +162,7 @@ async function initDashboardShell() {
     AuthStore.saveSession(token, user);
   } catch {
     AuthStore.clearSession();
-    window.location.href = "index.html";
+    window.location.href = "login.html";
     return null;
   }
 
@@ -152,7 +196,7 @@ async function initDashboardShell() {
   if (logoutBtn) {
     logoutBtn.addEventListener("click", () => {
       AuthStore.clearSession();
-      window.location.href = "index.html";
+      window.location.href = "login.html";
     });
   }
 
