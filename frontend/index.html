@@ -8,51 +8,35 @@
   <link href="css/styles.css" rel="stylesheet" />
 </head>
 <body class="bg-white">
-  <!-- Clean Top Navbar -->
   <header class="home-navbar sticky-top">
-    <div class="container py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="container py-3 d-flex align-items-center justify-content-between">
       <a href="index.html" class="brand-mark fs-4 text-decoration-none text-dark">
         <span class="brand-badge">RF</span>
         <span>RentFlow</span>
       </a>
-      <nav class="d-none d-md-flex align-items-center gap-4 small fw-medium">
-        <a href="#features" class="text-decoration-none text-muted">Features</a>
-        <a href="#portals" class="text-decoration-none text-muted">Portals</a>
-      </nav>
       <div id="homeNavActions" class="d-flex align-items-center gap-2">
-        <a href="contractor-login.html" class="btn btn-outline-secondary btn-sm px-3">Contractor Login</a>
-        <a href="owner-login.html" class="btn btn-primary btn-sm px-3 fw-semibold">Owner Sign In</a>
+        <a href="owner-login.html" class="btn btn-primary btn-sm px-3 fw-semibold">Sign In</a>
       </div>
     </div>
   </header>
 
-  <!-- Spacious Hero Section -->
   <section class="hero-section py-5">
     <div class="container py-lg-4">
       <div class="row align-items-center g-5">
         <div class="col-lg-6">
-          <span class="badge rounded-pill text-bg-primary bg-opacity-10 text-primary fw-semibold px-3 py-2 mb-3">
-            Property Rental &amp; Maintenance Management
-          </span>
-          <h1 class="display-5 fw-bold lh-sm mb-3 text-dark">
-            Every unit, rent payment, and repair in one clear workspace.
-          </h1>
+          <h1 class="display-5 fw-bold mb-3 text-dark">RentFlow</h1>
           <p class="lead text-muted mb-4">
-            <strong>RentFlow</strong> replaces scattered spreadsheets, notebooks, and sticky notes. Track
-            monthly rent with grace-period alerts, import bulk payments, and manage maintenance requests
-            from first report to final fix.
+            A simple workspace to manage rental units, monthly rent payments, overdue alerts, and
+            maintenance requests—without spreadsheets or sticky notes.
           </p>
           <div class="d-flex flex-wrap gap-3">
             <a href="owner-login.html" class="btn btn-primary btn-lg px-4 fw-semibold">
-              Owner / Manager Portal
+              Owner / Manager Login
             </a>
             <a href="contractor-login.html" class="btn btn-outline-dark btn-lg px-4 fw-semibold">
-              Contractor Portal
+              Contractor Login
             </a>
           </div>
-          <p class="small text-muted mt-3 mb-0">
-            First time launching RentFlow? Choose <strong>Owner / Manager Portal</strong> to create your workspace account.
-          </p>
         </div>
 
         <div class="col-lg-6 text-center">
@@ -66,89 +50,34 @@
     </div>
   </section>
 
-  <!-- How RentFlow Helps -->
-  <section id="features" class="py-5">
-    <div class="container py-lg-2">
-      <div class="text-center mb-5">
-        <h2 class="h3 fw-bold mb-2">Built to replace manual spreadsheets and sticky notes</h2>
-        <p class="text-muted mb-0">One reliable source of truth for property owners, managers, and repair teams</p>
-      </div>
+  <section class="py-5">
+    <div class="container">
       <div class="row g-4">
         <div class="col-md-4">
           <div class="saas-card p-4 h-100">
             <div class="feature-pill bg-primary bg-opacity-10 text-primary mb-3">₹</div>
-            <h3 class="h6 fw-bold mb-2">Monthly Rent &amp; Bulk CSV</h3>
+            <h2 class="h6 fw-bold mb-2">Rent &amp; Bulk CSV</h2>
             <p class="small text-muted mb-0">
-              Automatically classify payments as Matched, Underpaid, or Overpaid, import batches in one
-              transaction, and export monthly rent roll CSVs.
+              Record monthly rent, process bulk batches, and export your rent roll as CSV.
             </p>
           </div>
         </div>
         <div class="col-md-4">
           <div class="saas-card p-4 h-100">
             <div class="feature-pill bg-success bg-opacity-10 text-success mb-3">✓</div>
-            <h3 class="h6 fw-bold mb-2">Maintenance Lifecycle &amp; Audit</h3>
+            <h2 class="h6 fw-bold mb-2">Repairs &amp; History</h2>
             <p class="small text-muted mb-0">
-              Track repairs from Reported → Triaged → Scheduled → Resolved with contractor assignment rules
-              and an append-only history timeline.
+              Assign contractors and track repairs from Reported to Resolved with a permanent timeline.
             </p>
           </div>
         </div>
         <div class="col-md-4">
           <div class="saas-card p-4 h-100">
             <div class="feature-pill bg-danger bg-opacity-10 text-danger mb-3">!</div>
-            <h3 class="h6 fw-bold mb-2">Grace-Period Alerts &amp; Insights</h3>
+            <h2 class="h6 fw-bold mb-2">Alerts &amp; Dashboard</h2>
             <p class="small text-muted mb-0">
-              Surface overdue rent automatically after the grace period, dismiss per month, and monitor live
-              KPIs and Chart.js charts.
+              Catch overdue rent after the grace period and view live portfolio charts.
             </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Dedicated Sign In / Sign Up Portals -->
-  <section id="portals" class="py-5 bg-light border-top">
-    <div class="container py-lg-2">
-      <div class="text-center mb-4">
-        <h2 class="h3 fw-bold mb-1">Choose your portal to sign in</h2>
-        <p class="text-muted small mb-0">Each role gets its own tailored login and workspace</p>
-      </div>
-      <div class="row g-4 justify-content-center">
-        <div class="col-md-5">
-          <div class="portal-card p-4 h-100 d-flex flex-column justify-content-between">
-            <div>
-              <span class="badge text-bg-primary mb-2">Owner / Property Manager</span>
-              <h3 class="h5 fw-bold mb-2">Portfolio &amp; Rent Control</h3>
-              <ul class="small text-muted ps-3 mb-4">
-                <li>Create, edit, archive &amp; restore rental units</li>
-                <li>Record single &amp; bulk rent payments + export CSV</li>
-                <li>Assign contractors &amp; manage overdue rent alerts</li>
-              </ul>
-            </div>
-            <div class="d-grid gap-2">
-              <a href="owner-login.html" class="btn btn-primary fw-semibold">Sign In as Owner / Manager</a>
-              <a href="owner-login.html?tab=register" class="btn btn-outline-primary btn-sm">First-Time Owner Registration</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-5">
-          <div class="portal-card p-4 h-100 d-flex flex-column justify-content-between">
-            <div>
-              <span class="badge text-bg-dark mb-2">Maintenance Contractor</span>
-              <h3 class="h5 fw-bold mb-2">Assigned Repairs Queue</h3>
-              <ul class="small text-muted ps-3 mb-4">
-                <li>View all repair requests assigned to you across units</li>
-                <li>Log new maintenance issues &amp; update priority</li>
-                <li>Update job status &amp; add permanent timeline notes</li>
-              </ul>
-            </div>
-            <div class="d-grid gap-2">
-              <a href="contractor-login.html" class="btn btn-dark fw-semibold">Sign In as Contractor</a>
-              <a href="contractor-login.html?tab=info" class="btn btn-outline-secondary btn-sm">New Contractor Access Info</a>
-            </div>
           </div>
         </div>
       </div>
@@ -156,9 +85,8 @@
   </section>
 
   <footer class="border-top py-3 bg-white">
-    <div class="container d-flex flex-wrap justify-content-between align-items-center small text-muted gap-2">
-      <span>RentFlow — Property Rental &amp; Maintenance Management</span>
-      <span>Built with Flask, MySQL &amp; Bootstrap 5</span>
+    <div class="container text-center small text-muted">
+      RentFlow — Property Rental &amp; Maintenance Management
     </div>
   </footer>
 

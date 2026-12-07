@@ -1,5 +1,5 @@
 /**
- * Home page, split-screen Owner/Contractor portals, and dashboard shell controller.
+ * Home page, clean Owner/Contractor login portals, and dashboard shell controller.
  */
 
 const MANAGER_NAV = [
@@ -33,9 +33,6 @@ function initHomePage() {
 }
 
 function initPortalLoginPage(expectedRole) {
-  const params = new URLSearchParams(window.location.search);
-  const initialTab = (params.get("tab") || "signin").toLowerCase();
-
   const existingToken = AuthStore.getToken();
   if (existingToken) {
     apiRequest("/auth/me", { skipAuthRedirect: true })
@@ -46,62 +43,20 @@ function initPortalLoginPage(expectedRole) {
       .catch(() => AuthStore.clearSession());
   }
 
-  // Tab switching for Owner (signin | register) or Contractor (signin | info)
-  const tabButtons = document.querySelectorAll("[data-auth-tab]");
-  const signInPane =
-    document.getElementById("ownerSignInPane") ||
-    document.getElementById("contractorSignInPane");
-  const secondaryPane =
-    document.getElementById("ownerRegisterPane") ||
-    document.getElementById("contractorInfoPane");
-
-  const setActiveTab = (tabName) => {
-    const isSecondary = tabName === "register" || tabName === "info";
-    tabButtons.forEach((btn) => {
-      const t = btn.getAttribute("data-auth-tab");
-      btn.classList.toggle("active", isSecondary ? t !== "signin" : t === "signin");
-    });
-    if (signInPane) signInPane.classList.toggle("d-none", isSecondary);
-    if (secondaryPane) secondaryPane.classList.toggle("d-none", !isSecondary);
-  };
-
-  setActiveTab(initialTab);
-  tabButtons.forEach((btn) => {
-    btn.addEventListener("click", () => setActiveTab(btn.getAttribute("data-auth-tab")));
-  });
-
-  const switchOwnerBtn = document.getElementById("switchToOwnerSignInBtn");
-  if (switchOwnerBtn) {
-    switchOwnerBtn.addEventListener("click", () => setActiveTab("signin"));
-  }
-  const switchContractorBtn = document.getElementById("switchToContractorSignInBtn");
-  if (switchContractorBtn) {
-    switchContractorBtn.addEventListener("click", () => setActiveTab("signin"));
-  }
-
   const bootstrapSection = document.getElementById("bootstrapSection");
-  const alreadyBootstrapped = document.getElementById("ownerAlreadyBootstrapped");
-
-  if (expectedRole === "manager") {
+  if (expectedRole === "manager" && bootstrapSection) {
     apiRequest("/auth/bootstrap-status", { skipAuth: true, skipAuthRedirect: true })
       .then((data) => {
         if (data.needs_bootstrap) {
-          if (bootstrapSection) bootstrapSection.classList.remove("d-none");
-          if (alreadyBootstrapped) alreadyBootstrapped.classList.add("d-none");
-        } else {
-          if (bootstrapSection) bootstrapSection.classList.add("d-none");
-          if (alreadyBootstrapped) alreadyBootstrapped.classList.remove("d-none");
+          bootstrapSection.classList.remove("d-none");
         }
       })
-      .catch(() => {
-        if (alreadyBootstrapped) alreadyBootstrapped.classList.remove("d-none");
-      });
+      .catch(() => {});
   }
 
   const loginForm = document.getElementById("loginForm");
   const loginError = document.getElementById("loginError");
   const loginBtn = document.getElementById("loginSubmitBtn");
-  const defaultBtnText = loginBtn ? loginBtn.textContent.trim() : "Sign In";
 
   if (loginForm) {
     loginForm.addEventListener("submit", async (e) => {
@@ -123,11 +78,11 @@ function initPortalLoginPage(expectedRole) {
         if (expectedRole && data.user && data.user.role !== expectedRole) {
           const targetPortal =
             data.user.role === "contractor"
-              ? '<a href="contractor-login.html" class="alert-link">Contractor Portal</a>'
-              : '<a href="owner-login.html" class="alert-link">Owner / Manager Portal</a>';
+              ? '<a href="contractor-login.html" class="alert-link">Contractor Login</a>'
+              : '<a href="owner-login.html" class="alert-link">Owner / Manager Login</a>';
           const roleLabel =
-            data.user.role === "contractor" ? "Maintenance Contractor" : "Property Manager";
-          loginError.innerHTML = `This account is registered as <strong>${roleLabel}</strong>. Please sign in via the ${targetPortal}.`;
+            data.user.role === "contractor" ? "Contractor" : "Property Manager";
+          loginError.innerHTML = `This account is a <strong>${roleLabel}</strong>. Please use ${targetPortal}.`;
           loginError.classList.remove("d-none");
           return;
         }
@@ -139,7 +94,7 @@ function initPortalLoginPage(expectedRole) {
         loginError.classList.remove("d-none");
       } finally {
         loginBtn.disabled = false;
-        loginBtn.textContent = defaultBtnText;
+        loginBtn.textContent = "Sign In";
       }
     });
   }
