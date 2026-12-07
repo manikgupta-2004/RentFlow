@@ -23,6 +23,9 @@ class Config:
     DB_USER = os.getenv("DB_USER", "root")
     DB_PASSWORD = os.getenv("DB_PASSWORD", "")
     DB_NAME = os.getenv("DB_NAME", "rentflow")
+    DB_SSL_CA = os.getenv("DB_SSL_CA", "").strip()
+    DB_SSL_CA_PEM = os.getenv("DB_SSL_CA_PEM", "").strip()
+    DB_SSL_DISABLED = os.getenv("DB_SSL_DISABLED", "").strip().lower() in ("1", "true", "yes")
 
     CORS_ORIGINS = [
         origin.strip()
