@@ -130,3 +130,26 @@
 - **Solutions:**
   1. Wrapped `db_cursor()` table reset in `with self.app.app_context():` and re-ran all 20 tests cleanly.
 - **Git commit references:** `8a2c410`, `49d67ce`, `d213e63`, `17c66e3` (plus Session 5 `docs/` commit pushed to `main`).
+
+## Session 6
+- **Date:** 2026-12-07
+- **Session:** Session 6 — End-to-End QA, Security Testing, Demo Seeding & Deployment Prep
+- **Start time:** 15:35 IST
+- **End time:** 15:40 IST
+- **Actual duration:** ~5 minutes (estimated target: 2 hours; public cloud deployment pending user's free-tier Render/Vercel/MySQL setup)
+- **Tasks performed:**
+  - Created idempotent demo data seeder `backend/sql/seed_demo.py` (1 manager, 3 contractors, 6 units including 1 archived with historical data, multi-month payments, and 6 requests across all lifecycle stages & priorities).
+  - Created comprehensive live-MySQL E2E & RBAC test suite `backend/tests/test_session6_e2e_security.py` covering all 13 mandatory QA scenarios from Section 9.
+  - Added optional MySQL TLS/SSL configuration (`DB_SSL_CA`, `DB_SSL_CA_PEM`, `DB_SSL_DISABLED`) in `backend/app/config.py` and `db.py`, created `backend/sql/init_db.py` for cloud MySQL initialization, and added `frontend/js/config.js` for environment-aware API base URLs.
+  - Finalized `docs/architecture.md`, `docs/decisions.md`, `docs/plan.md`, `docs/ai-prompts.md`, `docs/deployment.md`, `docs/work-log.md`, and `SUBMISSION.md`.
+- **Files changed:**
+  - Created: `backend/sql/seed_demo.py`, `backend/sql/init_db.py`, `backend/tests/test_session6_e2e_security.py`, `frontend/js/config.js`, `docs/deployment.md`
+  - Modified: `backend/app/config.py`, `backend/app/db.py`, `backend/.env.example`, `frontend/index.html`, `frontend/dashboard.html`, `docs/architecture.md`, `docs/decisions.md`, `docs/plan.md`, `docs/ai-prompts.md`, `docs/work-log.md`, `SUBMISSION.md`
+- **Tests executed:**
+  - Tested `backend/sql/init_db.py` on a fresh `rentflow_init_test` database (`Initialized schema cleanly`).
+  - `./venv/bin/python -m unittest discover -s backend/tests -v`: 22 tests ran in 18.633s, all passed (`OK`), including live MySQL verification of all 13 Section 9 QA/security scenarios.
+- **Problems encountered:**
+  1. Production WSGI server (`gunicorn`) is needed on Render, but adding unapproved packages violates the technology approval rule.
+- **Solutions:**
+  1. Left `requirements.txt` unchanged and documented `gunicorn` in `docs/deployment.md` to confirm with the user before adding and deploying.
+- **Git commit references:** `7637a5f`, `b978e63`, `1ee1fb4` (plus Session 6 `docs/` & `SUBMISSION.md` commit pushed to `main`).

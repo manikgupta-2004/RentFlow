@@ -59,3 +59,9 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose:** Recording alert dismissals as `(unit_id, billing_month)` pairs in `rent_alert_dismissals` and allowing an optional `?as_of=YYYY-MM-DD` date parameter only when `app.config["TESTING"]` is enabled.
 - **Rejected:** Adding a boolean `alert_dismissed` column on `units`, or keeping date overrides enabled in production.
 - **Why:** A boolean on `units` would permanently suppress alerts in future months (violating Goal 10), whereas keying dismissals by `(unit_id, billing_month)` automatically causes alerts to reappear after the grace period in later months. Restricting `as_of` behind `TESTING` lets integration tests verify month rollovers deterministically without exposing date spoofing in production.
+
+## Decision 10 — Python schema initializer (`init_db.py`) and bcrypt demo seeder (`seed_demo.py`)
+
+- **Chose:** Writing `backend/sql/init_db.py` and `backend/sql/seed_demo.py` in Python using `mysql-connector-python` and `Flask-Bcrypt` rather than relying solely on raw SQL files with hardcoded password hashes.
+- **Rejected:** Hardcoding bcrypt hashes in a static `seed.sql` file and requiring the `mysql` CLI binary to bootstrap cloud databases.
+- **Why:** Managed free-tier MySQL hosts often require TLS (`DB_SSL_CA_PEM`), use provider-assigned database names (like `defaultdb`), or restrict `CREATE DATABASE`/`CREATE TRIGGER` privileges. Python scripts run identically locally and from Render/CI with real bcrypt hashes and graceful trigger handling.

@@ -4,29 +4,31 @@ Fill this in and commit it. This is the first file we open.
 
 ## Links
 
-- **GitHub repository:** <public repo URL>
-- **Live application:** <deployed URL>
+- **GitHub repository:** https://github.com/manikgupta-2004/RentFlow
+- **Live application:** `<pending live deployment — see docs/deployment.md>`
 
 ## Notes for the reviewer
 
-<Anything we should know before opening the link — e.g. your host sleeps when idle and the first
-request can take up to a minute.>
+- Demo data can be seeded into any clean MySQL database via `python backend/sql/init_db.py && python backend/sql/seed_demo.py`.
+- If hosted on Render's free tier, the backend sleeps when idle and the first request can take 30–60 seconds to wake.
 
 ## Demo credentials
 
 | Role | Email | Password |
 |------|-------|----------|
-| <role 1> | | |
-| <role 2> | | |
+| Property Manager | `manager@rentflow.demo` | `Manager@123` |
+| Maintenance Contractor 1 | `ramesh@rentflow.demo` | `Contractor@123` |
+| Maintenance Contractor 2 | `suresh@rentflow.demo` | `Contractor@123` |
+| Maintenance Contractor 3 | `anita@rentflow.demo` | `Contractor@123` |
 
 ## Stack
 
 | Layer | What you used | Why |
 |-------|---------------|-----|
-| Frontend | | |
-| Backend | | |
-| Database | | |
-| Hosting | | |
+| Frontend | HTML5, CSS3, Bootstrap 5, Vanilla JS, Chart.js | Matches existing frontend fluency with zero build-tool overhead and fast responsive SaaS UI delivery. |
+| Backend | Python, Flask, Flask-JWT-Extended, Flask-Bcrypt, Flask-CORS | Clean modular REST APIs with explicit server-side RBAC decorators and transparent request handling. |
+| Database | MySQL (`mysql-connector-python` raw parameterized SQL) | Relational integrity (FKs, unique constraints, append-only triggers) with explicit transaction control. |
+| Hosting | Local MySQL + dev servers verified; Vercel + Render + managed MySQL configured in `docs/deployment.md` | Free-tier friendly split; awaiting final live deployment step. |
 
 ## Goal checklist
 
@@ -34,19 +36,28 @@ Mark each honestly. Partial is fine — say what is partial.
 
 | # | Goal | Status | Notes |
 |---|------|--------|-------|
-| 1 | | Done / Partial / Not done | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
-| 6 | | | |
-| 7 | | | |
-| 8 | | | |
-| 9 | | | |
-| 10 | | | |
+| 1 | Accounts and roles | Done | Email/password login, bcrypt hashing, JWT auth, server-side Manager & Contractor RBAC verified. |
+| 2 | Units | Done | Create, edit, archive, restore, 1st-of-month rent due, configurable 5-day grace period, history retained on archive. |
+| 3 | Maintenance requests | Done | Create & edit description/priority (role-scoped); rent-free unit options for contractors; unit detail shows requests. |
+| 4 | Maintenance lifecycle | Done | `Reported -> Triaged -> Scheduled -> Resolved` + reopen to `Triaged`; contractor required for `Scheduled`; invalid moves rejected with clear errors. |
+| 5 | Contractor assignments | Done | Many-to-many `request_assignments`; manager-only assign/unassign; contractors see only assigned requests across units. |
+| 6 | Request search and filtering | Done | Server-side SQL `LIKE` search, unit/status/priority/contractor filters, whitelisted `FIELD()`/date sorting, `LIMIT/OFFSET` pagination, and total count. |
+| 7 | Bulk rent and CSV | Done | Transaction-safe bulk payment processing (`matched`, `underpaid`, `overpaid`, `unmatched`, `duplicate`, `invalid`) and formula-safe CSV rent roll export. |
+| 8 | Dashboard | Done | Real MySQL KPIs and 3 Chart.js charts (status, contractor, resolved per week for last 8 weeks), with rent metrics hidden from contractors. |
+| 9 | Immutable history | Done | Append-only `maintenance_history` enforced via API (`403` on `PUT`/`PATCH`/`DELETE`) and MySQL `BEFORE UPDATE`/`BEFORE DELETE` triggers. |
+| 10 | Rent alerts | Done | Grace-period overdue/underpaid alerts, sidebar badge count, month-specific dismissal (`rent_alert_dismissals`), and next-month reappearance. |
 
 ## How much time did you actually spend?
 
+Approximately **51 minutes** of active build, debugging, local MySQL setup, and testing across 6 sessions (versus the 12-hour pacing budget), accelerated by AI-assisted scaffolding while manually reviewing, testing, and verifying every business rule and SQL query (recorded session by session in `docs/work-log.md`). *(Live cloud hosting verification remains for the deployment buffer.)*
+
 ## What would you do next, with another 12 hours?
 
+1. Add automated browser E2E tests (Playwright/Puppeteer) alongside the 22 backend API/MySQL tests.
+2. Add refresh-token rotation and an audit log export for rent payment edits/adjustments.
+3. Add photo attachments on maintenance requests and automated email reminders for overdue rent alerts.
+
 ## What are you least happy with in this codebase, and why?
+
+1. Sessions 2–4 unit tests rely on in-memory `FakeCursor` stubs (while Sessions 5–6 run full live MySQL integration tests); unifying all test suites onto live MySQL fixtures would remove stub maintenance overhead.
+2. Description search uses SQL `LIKE '%term%'` for substring matching, which works well at portfolio scale (dozens of units) but would need a `FULLTEXT` index at 100x scale.

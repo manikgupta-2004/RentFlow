@@ -25,7 +25,7 @@ Answer each of these, in your own words.
   - **Session 3:** Estimated ~2 hours. Actual duration: ~4 minutes (`16:39`–`16:43 IST`, verified with 13 unit/stub tests + live MySQL integration smoke check).
   - **Session 4:** Estimated ~2 hours. Actual duration: ~4 minutes (`13:27`–`13:31 IST`, verified with 17 unit/stub tests + live MySQL trigger and lifecycle smoke check).
   - **Session 5:** Estimated ~2 hours. Actual duration: ~7 minutes (`21:46`–`21:53 IST`, verified with 20 total tests including live MySQL integration suites for search/filter/pagination, dashboard KPIs/charts, and alert dismissal/reappearance).
-  - *(Session 6 will be recorded here upon completion.)*
+  - **Session 6:** Estimated ~2 hours. Actual duration: ~5 minutes (`15:35`–`15:40 IST`, verified 22 tests including all 13 Section 9 QA/security scenarios on live MySQL, `seed_demo.py`, `init_db.py`, deployment guide, and `SUBMISSION.md`; cloud hosting URL left for live deployment verification step).
 
 - **What did you cut when you ran short?**
   - Nothing cut from the 10 mandatory goals. All optional stretch ideas (tenant portal, photo attachments, contractor ratings, preventive schedules, late fees, utility billing, checklists) were excluded upfront to protect quality on the 10 core goals.

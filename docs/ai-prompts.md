@@ -60,3 +60,14 @@ The assistant extended `GET /api/maintenance` with SQL `LIKE`, filters, whitelis
 
 ### What you corrected
 On the first run of `test_session5_search_dashboard_alerts.py`, `setUp` threw `RuntimeError: Working outside of application context` because `db_cursor()` accesses `current_app`, and `maintenance_history` also needed to be truncated between tests. Wrapped `setUp` in `with self.app.app_context():` and added `maintenance_history` to the `TRUNCATE` list; all 20 tests then passed.
+
+## Session 6 — End-to-end QA, demo seeding, and deployment prep
+
+### Prompt
+Asked the assistant to start Session 6: run full QA and role-based security testing across all 10 goals (and 13 Section 9 scenarios), create realistic demo data seeding, finalize documentation (`architecture.md`, `SUBMISSION.md`), and prepare deployment configuration.
+
+### What you got
+The assistant built `backend/sql/seed_demo.py` (idempotent manager + 3 contractors + 6 active/1 archived units + multi-month rent + 6 requests across all lifecycle stages), `backend/tests/test_session6_e2e_security.py` (verifying all 13 QA/security scenarios against live MySQL), `backend/sql/init_db.py`, cloud SSL support in `db.py`/`config.py`, `frontend/js/config.js`, `docs/deployment.md`, and updated `SUBMISSION.md` and `docs/`.
+
+### What you corrected
+Held off adding `gunicorn` directly to `backend/requirements.txt` until user confirmation (per the project rule to explain any new library before introducing it) and documented it clearly in `docs/deployment.md` for Render production deployment.
