@@ -686,11 +686,18 @@
     <div class="modal-dialog">
       <form id="contractorForm" class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Add Maintenance Contractor</h5>
+          <h5 class="modal-title">Add Contractor / Team User</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
           <div id="contractorFormError" class="alert alert-danger d-none py-2 small"></div>
+          <div class="mb-3">
+            <label for="contractorRoleField" class="form-label">Role</label>
+            <select id="contractorRoleField" class="form-select">
+              <option value="contractor" selected>Maintenance Contractor</option>
+              <option value="manager">Property Manager / Co-Owner</option>
+            </select>
+          </div>
           <div class="mb-3">
             <label for="contractorNameField" class="form-label">Full Name</label>
             <input id="contractorNameField" type="text" class="form-control" required maxlength="100" />
@@ -706,7 +713,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button id="saveContractorBtn" type="submit" class="btn btn-primary">Create Contractor</button>
+          <button id="saveContractorBtn" type="submit" class="btn btn-primary">Create Account</button>
         </div>
       </form>
     </div>

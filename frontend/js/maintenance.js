@@ -692,13 +692,14 @@ const MaintenanceUI = {
     btn.disabled = true;
 
     try {
+      const role = document.getElementById("contractorRoleField").value || "contractor";
       await apiRequest("/auth/register", {
         method: "POST",
         body: {
           name: document.getElementById("contractorNameField").value.trim(),
           email: document.getElementById("contractorEmailField").value.trim(),
           password: document.getElementById("contractorPasswordField").value,
-          role: "contractor",
+          role,
         },
       });
       bootstrap.Modal.getInstance(document.getElementById("contractorModal")).hide();

@@ -28,7 +28,15 @@ function initHomePage() {
         user.name
       )}</strong></span>
       <a href="dashboard.html" class="btn btn-primary btn-sm px-3 fw-semibold">Open Dashboard</a>
+      <button id="homeSignOutBtn" type="button" class="btn btn-outline-secondary btn-sm px-3">Sign Out</button>
     `;
+    const signOutBtn = document.getElementById("homeSignOutBtn");
+    if (signOutBtn) {
+      signOutBtn.addEventListener("click", () => {
+        AuthStore.clearSession();
+        window.location.reload();
+      });
+    }
   }
 }
 
@@ -38,7 +46,9 @@ function initPortalLoginPage(expectedRole) {
     apiRequest("/auth/me", { skipAuthRedirect: true })
       .then((res) => {
         AuthStore.saveSession(existingToken, res.user);
-        window.location.href = "dashboard.html";
+        if (!expectedRole || res.user.role === expectedRole) {
+          window.location.href = "dashboard.html";
+        }
       })
       .catch(() => AuthStore.clearSession());
   }
