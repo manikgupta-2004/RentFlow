@@ -82,3 +82,14 @@ The assistant turned `frontend/index.html` into a responsive landing page with a
 
 ### What you corrected
 Image generation hit a server capacity 503 error, so the assistant built a clean crisp local SVG illustration (`rentflow-building.svg`) instead, and kept registration behind bootstrap + manager-only API rules so adding Owner/Contractor portal buttons never introduced an unauthenticated privilege escalation hole.
+
+## Dedicated split-screen Owner & Contractor login portals
+
+### Prompt
+Provided screenshots showing the first `login.html` switcher looked awkward and `index.html` hero felt cramped, and asked for a cleaner "learn about the app first, then choose sign in / sign up" Home page plus unique login experiences for Owners/Managers and Contractors.
+
+### What you got
+The assistant decluttered `frontend/index.html` (spacious hero + features + dedicated portal cards section), and created two split-screen themed login portals (`frontend/owner-login.html` in royal blue and `frontend/contractor-login.html` in emerald/slate) with role-mismatch guards in `frontend/js/auth.js`.
+
+### What you corrected
+Replaced the single generic `login.html` white-box toggle (where both buttons had visually collided) with dedicated split-screen role portals and moved `login.html` to a clean redirect shim.
