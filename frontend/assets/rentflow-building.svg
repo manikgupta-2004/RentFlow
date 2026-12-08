@@ -1,28 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" role="img" aria-label="Modern small residential apartment building managed with RentFlow">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#dbeafe"/>
-      <stop offset="100%" stop-color="#f8fafc"/>
+      <stop offset="0%" stop-color="#E7EFEA"/>
+      <stop offset="100%" stop-color="#FAF8F5"/>
     </linearGradient>
     <linearGradient id="facade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#e2e8f0"/>
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="100%" stop-color="#EDE7DC"/>
     </linearGradient>
     <linearGradient id="sideWall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#cbd5e1"/>
-      <stop offset="100%" stop-color="#94a3b8"/>
+      <stop offset="0%" stop-color="#D6CFC2"/>
+      <stop offset="100%" stop-color="#B8B0A0"/>
     </linearGradient>
     <linearGradient id="windowGlow" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#60a5fa"/>
-      <stop offset="100%" stop-color="#2563eb"/>
+      <stop offset="0%" stop-color="#286B69"/>
+      <stop offset="100%" stop-color="#0F3D3E"/>
     </linearGradient>
   </defs>
 
-  <!-- Sky background -->
+  <!-- Warm architectural sky background -->
   <rect width="640" height="460" rx="24" fill="url(#sky)"/>
 
   <!-- Soft clouds -->
-  <g fill="#ffffff" opacity="0.85">
+  <g fill="#FFFFFF" opacity="0.88">
     <ellipse cx="120" cy="78" rx="44" ry="16"/>
     <ellipse cx="145" cy="72" rx="28" ry="14"/>
     <ellipse cx="515" cy="94" rx="48" ry="17"/>
@@ -30,95 +30,95 @@
   </g>
 
   <!-- Ground & sidewalk -->
-  <rect x="0" y="388" width="640" height="72" fill="#e2e8f0"/>
-  <rect x="44" y="388" width="552" height="10" rx="5" fill="#cbd5e1"/>
+  <rect x="0" y="388" width="640" height="72" fill="#E6DFD3"/>
+  <rect x="44" y="388" width="552" height="10" rx="5" fill="#CEC5B5"/>
 
   <!-- Building shadow -->
-  <ellipse cx="325" cy="396" rx="195" ry="14" fill="#94a3b8" opacity="0.3"/>
+  <ellipse cx="325" cy="396" rx="195" ry="14" fill="#9A9182" opacity="0.28"/>
 
   <!-- Main Apartment Building Front -->
-  <rect x="165" y="102" width="248" height="286" rx="6" fill="url(#facade)" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="165" y="102" width="248" height="286" rx="6" fill="url(#facade)" stroke="#A89F91" stroke-width="2"/>
   <!-- Side wing (3D depth) -->
-  <polygon points="413,102 480,126 480,388 413,388" fill="url(#sideWall)" stroke="#94a3b8" stroke-width="2"/>
+  <polygon points="413,102 480,126 480,388 413,388" fill="url(#sideWall)" stroke="#A89F91" stroke-width="2"/>
 
   <!-- Roof parapet & trim -->
-  <rect x="157" y="92" width="262" height="14" rx="4" fill="#1e3a8a"/>
-  <polygon points="419,92 486,118 486,130 419,106" fill="#1e293b"/>
+  <rect x="157" y="92" width="262" height="14" rx="4" fill="#0F3D3E"/>
+  <polygon points="419,92 486,118 486,130 419,106" fill="#092728"/>
 
   <!-- Rooftop solar / AC unit -->
-  <rect x="200" y="72" width="58" height="20" rx="3" fill="#334155"/>
-  <rect x="206" y="76" width="46" height="8" rx="2" fill="#38bdf8" opacity="0.8"/>
+  <rect x="200" y="72" width="58" height="20" rx="3" fill="#27403F"/>
+  <rect x="206" y="76" width="46" height="8" rx="2" fill="#D97706" opacity="0.9"/>
 
   <!-- Floor divider bands -->
-  <rect x="165" y="194" width="248" height="6" fill="#cbd5e1"/>
-  <rect x="165" y="288" width="248" height="6" fill="#cbd5e1"/>
+  <rect x="165" y="194" width="248" height="6" fill="#D6CFC2"/>
+  <rect x="165" y="288" width="248" height="6" fill="#D6CFC2"/>
 
   <!-- 3rd Floor Windows + Balconies -->
   <g>
-    <rect x="190" y="124" width="52" height="52" rx="4" fill="url(#windowGlow)" stroke="#1e40af" stroke-width="2"/>
-    <line x1="216" y1="124" x2="216" y2="176" stroke="#eff6ff" stroke-width="2"/>
-    <rect x="263" y="124" width="52" height="52" rx="4" fill="url(#windowGlow)" stroke="#1e40af" stroke-width="2"/>
-    <line x1="289" y1="124" x2="289" y2="176" stroke="#eff6ff" stroke-width="2"/>
-    <rect x="336" y="124" width="52" height="52" rx="4" fill="url(#windowGlow)" stroke="#1e40af" stroke-width="2"/>
-    <line x1="362" y1="124" x2="362" y2="176" stroke="#eff6ff" stroke-width="2"/>
+    <rect x="190" y="124" width="52" height="52" rx="4" fill="url(#windowGlow)" stroke="#0A2E2F" stroke-width="2"/>
+    <line x1="216" y1="124" x2="216" y2="176" stroke="#FAF8F5" stroke-width="2" opacity="0.85"/>
+    <rect x="263" y="124" width="52" height="52" rx="4" fill="url(#windowGlow)" stroke="#0A2E2F" stroke-width="2"/>
+    <line x1="289" y1="124" x2="289" y2="176" stroke="#FAF8F5" stroke-width="2" opacity="0.85"/>
+    <rect x="336" y="124" width="52" height="52" rx="4" fill="url(#windowGlow)" stroke="#0A2E2F" stroke-width="2"/>
+    <line x1="362" y1="124" x2="362" y2="176" stroke="#FAF8F5" stroke-width="2" opacity="0.85"/>
     <!-- Balcony railing -->
-    <rect x="255" y="170" width="68" height="20" rx="2" fill="none" stroke="#334155" stroke-width="2.5"/>
-    <circle cx="270" cy="170" r="6" fill="#16a34a"/>
-    <circle cx="280" cy="168" r="5" fill="#22c55e"/>
+    <rect x="255" y="170" width="68" height="20" rx="2" fill="none" stroke="#1E3535" stroke-width="2.5"/>
+    <circle cx="270" cy="170" r="6" fill="#15803D"/>
+    <circle cx="280" cy="168" r="5" fill="#22C55E"/>
   </g>
 
   <!-- 2nd Floor Windows + Balconies -->
   <g>
-    <rect x="190" y="218" width="52" height="52" rx="4" fill="url(#windowGlow)" stroke="#1e40af" stroke-width="2"/>
-    <line x1="216" y1="218" x2="216" y2="270" stroke="#eff6ff" stroke-width="2"/>
-    <rect x="263" y="218" width="52" height="52" rx="4" fill="#fde68a" stroke="#1e40af" stroke-width="2"/>
-    <line x1="289" y1="218" x2="289" y2="270" stroke="#ffffff" stroke-width="2"/>
-    <rect x="336" y="218" width="52" height="52" rx="4" fill="url(#windowGlow)" stroke="#1e40af" stroke-width="2"/>
-    <line x1="362" y1="218" x2="362" y2="270" stroke="#eff6ff" stroke-width="2"/>
+    <rect x="190" y="218" width="52" height="52" rx="4" fill="url(#windowGlow)" stroke="#0A2E2F" stroke-width="2"/>
+    <line x1="216" y1="218" x2="216" y2="270" stroke="#FAF8F5" stroke-width="2" opacity="0.85"/>
+    <rect x="263" y="218" width="52" height="52" rx="4" fill="#FDE68A" stroke="#B45309" stroke-width="2"/>
+    <line x1="289" y1="218" x2="289" y2="270" stroke="#FFFBEB" stroke-width="2"/>
+    <rect x="336" y="218" width="52" height="52" rx="4" fill="url(#windowGlow)" stroke="#0A2E2F" stroke-width="2"/>
+    <line x1="362" y1="218" x2="362" y2="270" stroke="#FAF8F5" stroke-width="2" opacity="0.85"/>
     <!-- Balcony railing -->
-    <rect x="182" y="264" width="68" height="20" rx="2" fill="none" stroke="#334155" stroke-width="2.5"/>
-    <circle cx="232" cy="264" r="6" fill="#16a34a"/>
+    <rect x="182" y="264" width="68" height="20" rx="2" fill="none" stroke="#1E3535" stroke-width="2.5"/>
+    <circle cx="232" cy="264" r="6" fill="#15803D"/>
   </g>
 
   <!-- Ground Floor Windows & Entrance -->
-  <rect x="190" y="314" width="52" height="46" rx="4" fill="url(#windowGlow)" stroke="#1e40af" stroke-width="2"/>
-  <rect x="336" y="314" width="52" height="46" rx="4" fill="url(#windowGlow)" stroke="#1e40af" stroke-width="2"/>
+  <rect x="190" y="314" width="52" height="46" rx="4" fill="url(#windowGlow)" stroke="#0A2E2F" stroke-width="2"/>
+  <rect x="336" y="314" width="52" height="46" rx="4" fill="url(#windowGlow)" stroke="#0A2E2F" stroke-width="2"/>
 
-  <!-- Entrance Canopy & Glass Door -->
-  <rect x="256" y="308" width="66" height="10" rx="3" fill="#2563eb"/>
-  <rect x="266" y="318" width="46" height="70" rx="3" fill="#0f172a"/>
-  <rect x="272" y="324" width="15" height="58" rx="2" fill="#93c5fd" opacity="0.85"/>
-  <rect x="291" y="324" width="15" height="58" rx="2" fill="#93c5fd" opacity="0.85"/>
+  <!-- Entrance Canopy & Terracotta/Pine Door -->
+  <rect x="256" y="308" width="66" height="10" rx="3" fill="#C2410C"/>
+  <rect x="266" y="318" width="46" height="70" rx="3" fill="#092728"/>
+  <rect x="272" y="324" width="15" height="58" rx="2" fill="#D6ECE7" opacity="0.9"/>
+  <rect x="291" y="324" width="15" height="58" rx="2" fill="#D6ECE7" opacity="0.9"/>
 
   <!-- Side wing windows -->
-  <polygon points="432,142 462,152 462,188 432,178" fill="#1e3a8a" opacity="0.7"/>
-  <polygon points="432,232 462,242 462,278 432,268" fill="#1e3a8a" opacity="0.7"/>
-  <polygon points="432,322 462,332 462,364 432,354" fill="#1e3a8a" opacity="0.7"/>
+  <polygon points="432,142 462,152 462,188 432,178" fill="#0F3D3E" opacity="0.72"/>
+  <polygon points="432,232 462,242 462,278 432,268" fill="#0F3D3E" opacity="0.72"/>
+  <polygon points="432,322 462,332 462,364 432,354" fill="#0F3D3E" opacity="0.72"/>
 
   <!-- Left & Right Trees / Greenery -->
   <g>
-    <rect x="108" y="346" width="10" height="42" rx="3" fill="#78350f"/>
-    <circle cx="113" cy="330" r="28" fill="#16a34a"/>
-    <circle cx="98" cy="342" r="20" fill="#22c55e"/>
-    <circle cx="128" cy="342" r="19" fill="#15803d"/>
+    <rect x="108" y="346" width="10" height="42" rx="3" fill="#78350F"/>
+    <circle cx="113" cy="330" r="28" fill="#15803D"/>
+    <circle cx="98" cy="342" r="20" fill="#16A34A"/>
+    <circle cx="128" cy="342" r="19" fill="#0F3D3E"/>
 
-    <rect x="524" y="352" width="9" height="36" rx="3" fill="#78350f"/>
-    <circle cx="528" cy="338" r="24" fill="#16a34a"/>
-    <circle cx="543" cy="348" r="17" fill="#22c55e"/>
+    <rect x="524" y="352" width="9" height="36" rx="3" fill="#78350F"/>
+    <circle cx="528" cy="338" r="24" fill="#15803D"/>
+    <circle cx="543" cy="348" r="17" fill="#16A34A"/>
   </g>
 
   <!-- Floating SaaS Status Chips -->
   <g>
-    <rect x="52" y="138" width="132" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-    <circle cx="72" cy="160" r="8" fill="#dcfce7"/>
-    <path d="M68 160 l3 3 l5 -6" stroke="#16a34a" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <text x="88" y="156" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Rent Roll</text>
-    <text x="88" y="171" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">1st Due • 5d Grace</text>
+    <rect x="52" y="138" width="132" height="44" rx="10" fill="#FFFDF9" stroke="#D6CFC2" stroke-width="1.5"/>
+    <circle cx="72" cy="160" r="8" fill="#DCFCE7"/>
+    <path d="M68 160 l3 3 l5 -6" stroke="#15803D" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <text x="88" y="156" font-family="DM Sans, system-ui, sans-serif" font-size="11" font-weight="700" fill="#0F3D3E">Rent Roll</text>
+    <text x="88" y="171" font-family="DM Sans, system-ui, sans-serif" font-size="10" fill="#5F6C68">1st Due • 5d Grace</text>
 
-    <rect x="442" y="196" width="146" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-    <circle cx="462" cy="218" r="8" fill="#dbeafe"/>
-    <rect x="458" y="214" width="8" height="8" rx="1.5" fill="#2563eb"/>
-    <text x="478" y="214" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Repairs Tracked</text>
-    <text x="478" y="229" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">Reported → Resolved</text>
+    <rect x="442" y="196" width="146" height="44" rx="10" fill="#FFFDF9" stroke="#D6CFC2" stroke-width="1.5"/>
+    <circle cx="462" cy="218" r="8" fill="#FFEDD5"/>
+    <rect x="458" y="214" width="8" height="8" rx="1.5" fill="#C2410C"/>
+    <text x="478" y="214" font-family="DM Sans, system-ui, sans-serif" font-size="11" font-weight="700" fill="#0F3D3E">Repairs Tracked</text>
+    <text x="478" y="229" font-family="DM Sans, system-ui, sans-serif" font-size="10" fill="#5F6C68">Reported → Resolved</text>
   </g>
 </svg>

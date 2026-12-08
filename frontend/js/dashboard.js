@@ -77,8 +77,9 @@ const DashboardUI = {
           datasets: [
             {
               data: statusRows.map((r) => r.count),
-              backgroundColor: ["#64748b", "#0dcaf0", "#2563eb", "#198754"],
-              borderWidth: 1,
+              backgroundColor: ["#78716C", "#D97706", "#0F3D3E", "#15803D"],
+              borderColor: "#FAF8F5",
+              borderWidth: 2,
             },
           ],
         },
@@ -102,7 +103,7 @@ const DashboardUI = {
               {
                 label: "Assigned Requests",
                 data: contractorRows.map((r) => r.count),
-                backgroundColor: "#2563eb",
+                backgroundColor: "#0F3D3E",
                 borderRadius: 6,
               },
             ],
@@ -128,8 +129,8 @@ const DashboardUI = {
             {
               label: "Resolved Requests",
               data: weeklyRows.map((r) => r.count),
-              borderColor: "#198754",
-              backgroundColor: "rgba(25, 135, 84, 0.15)",
+              borderColor: "#C2410C",
+              backgroundColor: "rgba(194, 65, 12, 0.14)",
               fill: true,
               tension: 0.25,
             },

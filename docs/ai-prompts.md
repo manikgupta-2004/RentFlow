@@ -104,3 +104,14 @@ Added `owner_id` workspace isolation across `backend/sql/schema.sql`, `auth`, `u
 
 ### What you corrected
 Replaced the single-company `"Workspace already initialized"` block with a true multi-owner workspace boundary (`uq_units_owner_number`) so every new owner starts with an empty portfolio and cannot access another owner's units, payments, requests, or contractors.
+
+## Final Visual Polish — Architectural Forest & Warm Cream Theme
+
+### Prompt
+Approved **Theme A — Architectural Forest & Warm Cream** (`#0F3D3E` forest green, `#FAF8F5` warm cream, Plus Jakarta Sans / DM Sans typography, custom RentFlow SVG logo & favicon, and subtle architectural dashboard polish) while keeping backend, dependencies, and all 10 core goals strictly unchanged.
+
+### What you got
+Added `frontend/assets/favicon.svg`, inline SVG RentFlow roofline emblems, rethemed `frontend/assets/rentflow-building.svg`, updated `frontend/css/styles.css` with Forest & Warm Cream tokens, blueprint-grid hero/auth banners, tabular-nums ledger figures, and top-accent KPI cards, and harmonized Chart.js colors in `frontend/js/dashboard.js`.
+
+### What you corrected
+Preserved all existing DOM IDs, Bootstrap structure, and JS bindings (`auth.js`, `units.js`, `rent.js`, `maintenance.js`) so the visual upgrade changed zero API contracts or dependencies.
