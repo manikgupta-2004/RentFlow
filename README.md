@@ -191,6 +191,19 @@ Covers **23 automated tests** across auth/RBAC, unit CRUD/archiving, bulk rent t
 
 ---
 
+## Future Roadmap (V2)
+
+To keep the deployed submission stable while planning cleanly for the next iteration:
+
+- **Automated Tenant Overdue Reminders:**
+  - **Schema Expansion:** Add `tenant_email` and `tenant_phone` to `units` (applied via `ALTER TABLE` ahead of backend deployment).
+  - **Idempotent Delivery Log:** Track sent reminders in `rent_reminder_logs` keyed by `UNIQUE (unit_id, billing_month, channel)` so retries never spam tenants twice for the same overdue month.
+  - **Multi-Owner Reply Routing & Cost Efficiency:** Send free SMTP emails with `Reply-To` dynamically set to the unit owner's email, plus 1-click pre-filled WhatsApp reminders (`wa.me`) as a zero-cost alternative to paid DLT-registered SMS gateways.
+  - **Reliable Scheduling:** Trigger a token-protected reminder endpoint daily via external cron (e.g., GitHub Actions) rather than an in-process timer so Render free-tier sleep cycles never skip alerts.
+- **Additional Enhancements:** Maintenance request photo attachments, browser E2E test automation (Playwright), and rent payment adjustment audit exports.
+
+---
+
 ## Documentation
 
 - [Submission Summary](SUBMISSION.md)

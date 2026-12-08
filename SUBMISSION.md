@@ -57,7 +57,7 @@ Approximately **51 minutes** across the 6 initial core build sessions (versus th
 
 1. Add automated browser E2E tests (Playwright/Puppeteer) alongside the 23 backend API/MySQL tests.
 2. Add refresh-token rotation and an audit log export for rent payment edits/adjustments.
-3. Add photo attachments on maintenance requests and automated email reminders for overdue rent alerts.
+3. **Automated Tenant Overdue Rent Reminders (V2):** Add `tenant_email` and `tenant_phone` columns on `units` (migrated ahead of backend rollout), an idempotent `rent_reminder_logs` table keyed by `(unit_id, billing_month, channel)` to prevent duplicate notifications, owner-scoped `Reply-To` SMTP email reminders triggered daily by an external cron job (avoiding Render free-tier sleep gaps), and 1-click WhatsApp deep-links (`wa.me`) as a zero-cost alternative to DLT-registered paid SMS, alongside photo attachments on maintenance requests.
 
 ## What are you least happy with in this codebase, and why?
 
