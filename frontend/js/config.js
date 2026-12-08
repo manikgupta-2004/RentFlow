@@ -5,7 +5,7 @@
  */
 
 (function configureRentFlowApi() {
-  const PRODUCTION_API_BASE = "https://your-rentflow-backend.onrender.com/api";
+  const PRODUCTION_API_BASE = "https://rentflow-ud8j.onrender.com/api";
   const host = window.location.hostname;
   const isLocal = host === "127.0.0.1" || host === "localhost" || host === "";
 
