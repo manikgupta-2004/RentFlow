@@ -9,7 +9,7 @@ Answer each of these, in your own words, once the system has taken real shape.
 
 - **Where does each piece run?**
   - **Local development:** Static frontend on `http://127.0.0.1:5500`, Flask API on `http://127.0.0.1:5001`, and local MySQL Community Server (`127.0.0.1:3306`).
-  - **Production deployment target:** Static frontend on Vercel, Flask API on Render, and managed MySQL (e.g., Aiven/TiDB) connected over TLS via environment variables (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL_CA_PEM`, `JWT_SECRET_KEY`, `CORS_ORIGINS`).
+  - **Production deployment:** Static frontend on Vercel (`https://rentflow-frontend-mocha.vercel.app`), Flask API + Gunicorn on Render (`https://rentflow-ud8j.onrender.com`), and managed TiDB Cloud Serverless MySQL connected over TLS via environment variables (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET_KEY`, `CORS_ORIGINS`).
 
 - **What is the request path for one representative user action, end to end?**
   - *Moving a maintenance request to `Scheduled` (`PATCH /api/maintenance/<id>/status`):*

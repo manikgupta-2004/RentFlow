@@ -27,8 +27,8 @@ Fill this in and commit it. This is the first file we open.
 | Layer | What you used | Why |
 |-------|---------------|-----|
 | Frontend | HTML5, CSS3, Bootstrap 5, Vanilla JS, Chart.js | Matches existing frontend fluency with zero build-tool overhead and fast responsive SaaS UI delivery. |
-| Backend | Python, Flask, Flask-JWT-Extended, Flask-Bcrypt, Flask-CORS | Clean modular REST APIs with explicit server-side RBAC decorators and transparent request handling. |
-| Database | MySQL (`mysql-connector-python` raw parameterized SQL) | Relational integrity (FKs, unique constraints, append-only triggers) with explicit transaction control. |
+| Backend | Python, Flask, Gunicorn, Flask-JWT-Extended, Flask-Bcrypt, Flask-CORS | Clean modular REST APIs with explicit server-side RBAC decorators, Gunicorn WSGI serving, and transparent request handling. |
+| Database | MySQL / TiDB Cloud Serverless (`mysql-connector-python` raw parameterized SQL) | Relational integrity (FKs, unique constraints, append-only triggers) with explicit transaction control. |
 | Hosting | Vercel (frontend) + Render (Flask + Gunicorn) + TiDB Cloud Serverless (MySQL) | Free-tier cloud split verified end-to-end (`https://rentflow-frontend-mocha.vercel.app` -> `https://rentflow-ud8j.onrender.com`). |
 
 ## Goal checklist
@@ -50,7 +50,7 @@ Mark each honestly. Partial is fine — say what is partial.
 
 ## How much time did you actually spend?
 
-Approximately **51 minutes** of active build, debugging, local MySQL setup, and testing across 6 sessions (versus the 12-hour pacing budget), accelerated by AI-assisted scaffolding while manually reviewing, testing, and verifying every business rule and SQL query (recorded session by session in `docs/work-log.md`). *(Live cloud hosting verification remains for the deployment buffer.)*
+Approximately **51 minutes** across the 6 initial core build sessions (versus the 12-hour pacing budget), plus follow-up sessions for multi-owner workspace isolation, public Owner Sign Up, Architectural Forest & Warm Cream UI polish, and live deployment verification on TiDB Cloud, Render, and Vercel—all documented session by session in `docs/work-log.md`.
 
 ## What would you do next, with another 12 hours?
 

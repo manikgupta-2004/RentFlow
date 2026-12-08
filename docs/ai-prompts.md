@@ -115,3 +115,14 @@ Added `frontend/assets/favicon.svg`, inline SVG RentFlow roofline emblems, rethe
 
 ### What you corrected
 Preserved all existing DOM IDs, Bootstrap structure, and JS bindings (`auth.js`, `units.js`, `rent.js`, `maintenance.js`) so the visual upgrade changed zero API contracts or dependencies.
+
+## Cloud Deployment, README & Sidebar Navigation UX
+
+### Prompt
+Requested step-by-step cloud deployment across free tiers, a polished GitHub `README.md`, clickable sidebar Home logo navigation, and an option to collapse the sidebar on desktop for full-width workspace views.
+
+### What you got
+Configured `gunicorn` and `render.yaml`, initialized and seeded TiDB Cloud Serverless (`init_db.py` + `seed_demo.py`), deployed the API on Render and static UI on Vercel, updated `SUBMISSION.md` and `README.md` with live links, made the sidebar RentFlow emblem link to `index.html`, and added a smooth desktop/mobile `☰` sidebar collapse toggle in `dashboard.html`, `styles.css`, and `auth.js`.
+
+### What you corrected
+Advised against auto-hiding the sidebar on *every* desktop tab click (which forces extra clicks when switching tabs) in favor of an explicit top-bar collapse toggle (`sidebar-collapsed`), keeping 1-click navigation while giving full-screen width on demand.
