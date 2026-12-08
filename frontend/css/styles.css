@@ -143,6 +143,13 @@ table td {
   flex-direction: column;
   flex-shrink: 0;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
+  transition: margin-left 0.22s ease;
+}
+
+@media (min-width: 992px) {
+  .app-shell.sidebar-collapsed .sidebar {
+    margin-left: -256px;
+  }
 }
 
 .sidebar .nav-link {

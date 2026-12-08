@@ -223,9 +223,22 @@ async function initDashboardShell() {
 
   const sidebarToggle = document.getElementById("sidebarToggle");
   const sidebarEl = document.getElementById("appSidebar");
+  const appShell = document.querySelector(".app-shell");
   if (sidebarToggle && sidebarEl) {
-    sidebarToggle.addEventListener("click", () => sidebarEl.classList.toggle("show"));
+    sidebarToggle.addEventListener("click", () => {
+      if (window.innerWidth >= 992 && appShell) {
+        appShell.classList.toggle("sidebar-collapsed");
+      } else {
+        sidebarEl.classList.toggle("show");
+      }
+    });
   }
+
+  navContainer.addEventListener("click", (e) => {
+    if (window.innerWidth < 992 && e.target.closest(".nav-link")) {
+      sidebarEl.classList.remove("show");
+    }
+  });
 
   return user;
 }
