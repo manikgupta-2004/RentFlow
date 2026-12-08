@@ -15,10 +15,10 @@
    *(Note: Some managed MySQL providers restrict `CREATE TRIGGER` without `LOG_BIN_TRUST_FUNCTION_CREATORS=1`; `init_db.py` handles this gracefully while API-layer `403` immutability guards remain active.)*
 
 ## Step 2 — Deploy Flask Backend on Render
-1. Create a **New Web Service** connected to `https://github.com/manikgupta-2004/RentFlow`.
+1. Create a **New Blueprint** (uses `render.yaml`) or **New Web Service** connected to `https://github.com/manikgupta-2004/RentFlow`.
 2. **Root Directory:** `backend`
-3. **Build Command:** `pip install -r requirements.txt` *(add `gunicorn` if running under Gunicorn WSGI)*
-4. **Start Command:** `gunicorn run:app` *(or `python run.py` only for quick non-WSGI smoke tests; `gunicorn` is recommended for production)*
+3. **Build Command:** `pip install -r requirements.txt` *(includes `gunicorn==27.0.1`)*
+4. **Start Command:** `python sql/init_db.py && python sql/seed_demo.py && gunicorn run:app --bind 0.0.0.0:$PORT` *(automatically initializes tables and seeds demo data safely on first boot)*
 5. **Environment Variables:**
    - `FLASK_ENV=production`
    - `JWT_SECRET_KEY=<long random secret>`
