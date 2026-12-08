@@ -109,7 +109,9 @@ def _fetch_history(cursor, req_id):
     ]
 
 
-def _load_request_or_404(cursor, req_id):
+def _load_request_or_404(cursor, req_id, workspace_id=None):
+    if workspace_id is None:
+        workspace_id = g.current_user["workspace_id"]
     cursor.execute(
         """
         SELECT mr.id, mr.unit_id, u.unit_number, u.address AS unit_address,
@@ -119,9 +121,9 @@ def _load_request_or_404(cursor, req_id):
         FROM maintenance_requests mr
         JOIN units u ON u.id = mr.unit_id
         JOIN users creator ON creator.id = mr.created_by
-        WHERE mr.id = %s
+        WHERE mr.id = %s AND u.owner_id = %s
         """,
-        (req_id,),
+        (req_id, workspace_id),
     )
     return cursor.fetchone()
 
@@ -135,9 +137,13 @@ def _authorize_request_access(cursor, req_id, user):
 @maintenance_bp.get("/unit-options")
 @role_required("manager", "contractor")
 def unit_options():
-    """Return unit IDs, numbers, and addresses without exposing any rent data."""
+    """Return unit IDs, numbers, and addresses scoped to the owner workspace."""
     include_archived = (request.args.get("include_archived") or "false").lower() == "true"
-    where_sql = "" if include_archived else "WHERE is_archived = 0"
+    workspace_id = g.current_user["workspace_id"]
+    where_parts = ["owner_id = %s"]
+    if not include_archived:
+        where_parts.append("is_archived = 0")
+    where_sql = f"WHERE {' AND '.join(where_parts)}"
     with db_cursor(dictionary=True) as (_conn, cursor):
         cursor.execute(
             f"""
@@ -145,7 +151,8 @@ def unit_options():
             FROM units
             {where_sql}
             ORDER BY is_archived ASC, unit_number ASC
-            """
+            """,
+            (workspace_id,),
         )
         units = [
             {
@@ -164,8 +171,8 @@ def unit_options():
 def list_requests():
     """List maintenance requests with server-side search, filters, sorting, and pagination."""
     user = g.current_user
-    conditions = []
-    params = []
+    conditions = ["u.owner_id = %s"]
+    params = [user["workspace_id"]]
 
     if user["role"] == "contractor":
         conditions.append(
@@ -256,6 +263,7 @@ def list_requests():
             f"""
             SELECT COUNT(*) AS total
             FROM maintenance_requests mr
+            JOIN units u ON u.id = mr.unit_id
             {where_clause}
             """,
             tuple(params),
@@ -361,8 +369,8 @@ def create_request():
 
     with db_cursor(dictionary=True, commit=True) as (_conn, cursor):
         cursor.execute(
-            "SELECT id, unit_number, is_archived FROM units WHERE id = %s",
-            (unit_id,),
+            "SELECT id, unit_number, is_archived FROM units WHERE id = %s AND owner_id = %s",
+            (unit_id, user["workspace_id"]),
         )
         unit = cursor.fetchone()
         if not unit:
@@ -398,8 +406,8 @@ def create_request():
             except (TypeError, ValueError):
                 return jsonify({"error": "contractor_ids must contain integers"}), 400
             cursor.execute(
-                "SELECT id, name, role, is_active FROM users WHERE id = %s",
-                (cid,),
+                "SELECT id, name, role, is_active FROM users WHERE id = %s AND owner_id = %s",
+                (cid, user["workspace_id"]),
             )
             contractor = cursor.fetchone()
             if not contractor or contractor["role"] != "contractor" or not contractor["is_active"]:
@@ -621,8 +629,8 @@ def assign_contractor(req_id):
             return jsonify({"error": "Maintenance request not found"}), 404
 
         cursor.execute(
-            "SELECT id, name, role, is_active FROM users WHERE id = %s",
-            (contractor_id,),
+            "SELECT id, name, role, is_active FROM users WHERE id = %s AND owner_id = %s",
+            (contractor_id, g.current_user["workspace_id"]),
         )
         contractor = cursor.fetchone()
         if not contractor or contractor["role"] != "contractor" or not contractor["is_active"]:

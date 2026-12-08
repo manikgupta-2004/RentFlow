@@ -36,7 +36,7 @@ Mark each honestly. Partial is fine — say what is partial.
 
 | # | Goal | Status | Notes |
 |---|------|--------|-------|
-| 1 | Accounts and roles | Done | Email/password login, bcrypt hashing, JWT auth, server-side Manager & Contractor RBAC verified. |
+| 1 | Accounts and roles | Done | Public Owner Sign Up + isolated per-owner `owner_id` workspaces, email/password login, bcrypt hashing, JWT auth, and server-side Manager & Contractor RBAC verified. |
 | 2 | Units | Done | Create, edit, archive, restore, 1st-of-month rent due, configurable 5-day grace period, history retained on archive. |
 | 3 | Maintenance requests | Done | Create & edit description/priority (role-scoped); rent-free unit options for contractors; unit detail shows requests. |
 | 4 | Maintenance lifecycle | Done | `Reported -> Triaged -> Scheduled -> Resolved` + reopen to `Triaged`; contractor required for `Scheduled`; invalid moves rejected with clear errors. |
@@ -53,7 +53,7 @@ Approximately **51 minutes** of active build, debugging, local MySQL setup, and 
 
 ## What would you do next, with another 12 hours?
 
-1. Add automated browser E2E tests (Playwright/Puppeteer) alongside the 22 backend API/MySQL tests.
+1. Add automated browser E2E tests (Playwright/Puppeteer) alongside the 23 backend API/MySQL tests.
 2. Add refresh-token rotation and an audit log export for rent payment edits/adjustments.
 3. Add photo attachments on maintenance requests and automated email reminders for overdue rent alerts.
 

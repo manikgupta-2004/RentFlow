@@ -77,19 +77,27 @@ class FakeRentCursor:
             return
 
         if norm.startswith("insert into users"):
-            name, email, pw_hash, role = params
+            name, email, pw_hash, role, owner_id = params
             row = {
                 "id": self.store._user_seq,
                 "name": name,
                 "email": email,
                 "password_hash": pw_hash,
                 "role": role,
+                "owner_id": owner_id,
                 "is_active": 1,
                 "created_at": datetime.now(timezone.utc),
             }
             self.store._user_seq += 1
             self.store.users.append(row)
             self.lastrowid = row["id"]
+            return
+
+        if norm.startswith("update users set owner_id = %s where id = %s"):
+            owner_id, uid = int(params[0]), int(params[1])
+            for u in self.store.users:
+                if u["id"] == uid:
+                    u["owner_id"] = owner_id
             return
 
         if "from users where id = %s" in norm:
@@ -103,10 +111,11 @@ class FakeRentCursor:
             return
 
         if norm.startswith("insert into units"):
-            unit_number, address, monthly_rent, tenant_name = params
+            owner_id, unit_number, address, monthly_rent, tenant_name = params
             now = datetime.now(timezone.utc)
             row = {
                 "id": self.store._unit_seq,
+                "owner_id": owner_id,
                 "unit_number": unit_number,
                 "address": address,
                 "monthly_rent": Decimal(str(monthly_rent)),
@@ -130,9 +139,15 @@ class FakeRentCursor:
 
         if "from units u left join rent_payments rp" in norm:
             month_date = params[0]
+            owner_id = int(params[1]) if len(params) > 1 else None
             rows = []
             for u in sorted(
-                [x for x in self.store.units if x["is_archived"] == 0],
+                [
+                    x
+                    for x in self.store.units
+                    if x["is_archived"] == 0
+                    and (owner_id is None or x["owner_id"] == owner_id)
+                ],
                 key=lambda x: x["unit_number"],
             ):
                 pay = next(
@@ -161,12 +176,17 @@ class FakeRentCursor:
             self._results = rows
             return
 
-        if "from rent_payments rp join units u" in norm:
+        if "from rent_payments rp join units u" in norm and "recorded_by" in norm:
             rows = []
+            owner_id = int(params[0]) if "u.owner_id = %s" in norm else None
             for p in self.store.rent_payments:
-                if "rp.billing_month = %s" in norm and p["billing_month"] != params[0]:
-                    continue
                 unit = next(u for u in self.store.units if u["id"] == p["unit_id"])
+                if owner_id is not None and unit["owner_id"] != owner_id:
+                    continue
+                if "rp.billing_month = %s" in norm:
+                    m_idx = 1 if owner_id is not None else 0
+                    if p["billing_month"] != params[m_idx]:
+                        continue
                 user = next(u for u in self.store.users if u["id"] == p["recorded_by"])
                 rows.append(
                     {
@@ -183,21 +203,55 @@ class FakeRentCursor:
 
         if norm.startswith("select id, unit_number, monthly_rent, is_archived from units where id = %s"):
             uid = int(params[0])
-            self._results = [dict(u) for u in self.store.units if u["id"] == uid]
+            oid = int(params[1]) if len(params) > 1 else None
+            self._results = [
+                dict(u)
+                for u in self.store.units
+                if u["id"] == uid and (oid is None or u["owner_id"] == oid)
+            ]
             return
 
         if norm.startswith("select id, unit_number, monthly_rent, is_archived from units"):
-            self._results = [dict(u) for u in self.store.units]
+            oid = int(params[0]) if params else None
+            self._results = [
+                dict(u)
+                for u in self.store.units
+                if oid is None or u["owner_id"] == oid
+            ]
             return
 
         if norm.startswith("select id, is_archived from units where id = %s"):
             uid = int(params[0])
-            self._results = [dict(u) for u in self.store.units if u["id"] == uid]
+            oid = int(params[1]) if len(params) > 1 else None
+            self._results = [
+                dict(u)
+                for u in self.store.units
+                if u["id"] == uid and (oid is None or u["owner_id"] == oid)
+            ]
             return
 
         if norm.startswith("select id, unit_number, address, monthly_rent, tenant_name, is_archived, archived_at, created_at, updated_at from units"):
             uid = int(params[0])
-            self._results = [dict(u) for u in self.store.units if u["id"] == uid]
+            oid = int(params[1]) if len(params) > 1 else None
+            self._results = [
+                dict(u)
+                for u in self.store.units
+                if u["id"] == uid and (oid is None or u["owner_id"] == oid)
+            ]
+            return
+
+        if "from rent_payments" in norm and "where rp.billing_month = %s" in norm:
+            m = params[0]
+            oid = int(params[1]) if len(params) > 1 else None
+            self._results = [
+                {"unit_id": p["unit_id"]}
+                for p in self.store.rent_payments
+                if p["billing_month"] == m
+                and (
+                    oid is None
+                    or next(u for u in self.store.units if u["id"] == p["unit_id"])["owner_id"] == oid
+                )
+            ]
             return
 
         if norm.startswith("select unit_id from rent_payments where billing_month = %s"):

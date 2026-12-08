@@ -53,20 +53,44 @@ function initPortalLoginPage(expectedRole) {
       .catch(() => AuthStore.clearSession());
   }
 
-  const bootstrapSection = document.getElementById("bootstrapSection");
-  if (expectedRole === "manager" && bootstrapSection) {
-    apiRequest("/auth/bootstrap-status", { skipAuth: true, skipAuthRedirect: true })
-      .then((data) => {
-        if (data.needs_bootstrap) {
-          bootstrapSection.classList.remove("d-none");
-        }
-      })
-      .catch(() => {});
-  }
-
   const loginForm = document.getElementById("loginForm");
   const loginError = document.getElementById("loginError");
   const loginBtn = document.getElementById("loginSubmitBtn");
+  const registerForm = document.getElementById("registerForm");
+  const registerError = document.getElementById("registerError");
+  const registerBtn = document.getElementById("registerSubmitBtn");
+  const tabSignIn = document.getElementById("tabSignIn");
+  const tabSignUp = document.getElementById("tabSignUp");
+  const authHeading = document.getElementById("ownerAuthHeading");
+  const authSubheading = document.getElementById("ownerAuthSubheading");
+
+  const setOwnerTab = (mode) => {
+    if (!loginForm || !registerForm || !tabSignIn || !tabSignUp) return;
+    const isRegister = mode === "register";
+    loginForm.classList.toggle("d-none", isRegister);
+    registerForm.classList.toggle("d-none", !isRegister);
+    if (loginError) loginError.classList.add("d-none");
+    if (registerError) registerError.classList.add("d-none");
+    tabSignIn.className = `btn fw-semibold ${isRegister ? "btn-outline-primary" : "btn-primary"}`;
+    tabSignUp.className = `btn fw-semibold ${isRegister ? "btn-primary" : "btn-outline-primary"}`;
+    if (authHeading) {
+      authHeading.textContent = isRegister ? "Create Owner Account" : "Owner / Manager Login";
+    }
+    if (authSubheading) {
+      authSubheading.textContent = isRegister
+        ? "Sign up to register your properties and manage rent and repairs."
+        : "Sign in to open your RentFlow dashboard.";
+    }
+  };
+
+  if (expectedRole === "manager" && tabSignIn && tabSignUp) {
+    tabSignIn.addEventListener("click", () => setOwnerTab("signin"));
+    tabSignUp.addEventListener("click", () => setOwnerTab("register"));
+    const initialTab = new URLSearchParams(window.location.search).get("tab");
+    if (initialTab === "register") {
+      setOwnerTab("register");
+    }
+  }
 
   if (loginForm) {
     loginForm.addEventListener("submit", async (e) => {
@@ -109,16 +133,17 @@ function initPortalLoginPage(expectedRole) {
     });
   }
 
-  const bootstrapForm = document.getElementById("bootstrapForm");
-  const bootstrapError = document.getElementById("bootstrapError");
-  if (bootstrapForm) {
-    bootstrapForm.addEventListener("submit", async (e) => {
+  if (registerForm) {
+    registerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      bootstrapError.classList.add("d-none");
+      registerError.classList.add("d-none");
+      registerBtn.disabled = true;
+      registerBtn.textContent = "Creating account...";
+
       try {
-        const name = document.getElementById("bootstrapName").value.trim();
-        const email = document.getElementById("bootstrapEmail").value.trim();
-        const password = document.getElementById("bootstrapPassword").value;
+        const name = document.getElementById("registerName").value.trim();
+        const email = document.getElementById("registerEmail").value.trim();
+        const password = document.getElementById("registerPassword").value;
         await apiRequest("/auth/register", {
           method: "POST",
           body: { name, email, password, role: "manager" },
@@ -134,8 +159,11 @@ function initPortalLoginPage(expectedRole) {
         AuthStore.saveSession(loginRes.access_token, loginRes.user);
         window.location.href = "dashboard.html";
       } catch (err) {
-        bootstrapError.textContent = err.message;
-        bootstrapError.classList.remove("d-none");
+        registerError.textContent = err.message;
+        registerError.classList.remove("d-none");
+      } finally {
+        registerBtn.disabled = false;
+        registerBtn.textContent = "Create Owner Account";
       }
     });
   }

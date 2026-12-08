@@ -59,7 +59,7 @@ class FakeCursor:
             return
 
         if normalized.startswith("insert into users"):
-            name, email, password_hash, role = params
+            name, email, password_hash, role, owner_id = params
             if any(u["email"] == email for u in self.store.users):
                 raise IntegrityError(msg="Duplicate entry", errno=1062)
             row = {
@@ -68,12 +68,20 @@ class FakeCursor:
                 "email": email,
                 "password_hash": password_hash,
                 "role": role,
+                "owner_id": owner_id,
                 "is_active": 1,
                 "created_at": datetime.now(timezone.utc),
             }
             self.store._user_seq += 1
             self.store.users.append(row)
             self.lastrowid = row["id"]
+            return
+
+        if normalized.startswith("update users set owner_id = %s where id = %s"):
+            owner_id, uid = int(params[0]), int(params[1])
+            for u in self.store.users:
+                if u["id"] == uid:
+                    u["owner_id"] = owner_id
             return
 
         if "from users where id = %s" in normalized:
@@ -87,20 +95,27 @@ class FakeCursor:
             return
 
         if "from users where role = 'contractor' and is_active = 1" in normalized:
+            owner_id = int(params[0]) if params else None
             self._results = [
                 dict(u)
                 for u in sorted(self.store.users, key=lambda x: x["name"])
-                if u["role"] == "contractor" and u["is_active"] == 1
+                if u["role"] == "contractor"
+                and u["is_active"] == 1
+                and (owner_id is None or u.get("owner_id") == owner_id)
             ]
             return
 
         if normalized.startswith("insert into units"):
-            unit_number, address, monthly_rent, tenant_name = params
-            if any(u["unit_number"] == unit_number for u in self.store.units):
+            owner_id, unit_number, address, monthly_rent, tenant_name = params
+            if any(
+                u["owner_id"] == owner_id and u["unit_number"] == unit_number
+                for u in self.store.units
+            ):
                 raise IntegrityError(msg="Duplicate entry", errno=1062)
             now = datetime.now(timezone.utc)
             row = {
                 "id": self.store._unit_seq,
+                "owner_id": owner_id,
                 "unit_number": unit_number,
                 "address": address,
                 "monthly_rent": Decimal(str(monthly_rent)),
@@ -120,13 +135,19 @@ class FakeCursor:
             if "where id = %s" in normalized:
                 uid = int(params[0])
                 rows = [u for u in rows if u["id"] == uid]
+                if "owner_id = %s" in normalized and len(params) > 1:
+                    oid = int(params[1])
+                    rows = [u for u in rows if u["owner_id"] == oid]
             else:
+                if "owner_id = %s" in normalized and params:
+                    oid = int(params[0])
+                    rows = [u for u in rows if u["owner_id"] == oid]
                 if "is_archived = 0" in normalized:
                     rows = [u for u in rows if u["is_archived"] == 0]
                 elif "is_archived = 1" in normalized:
                     rows = [u for u in rows if u["is_archived"] == 1]
                 if "like %s" in normalized and params:
-                    term = params[0].strip("%").lower()
+                    term = params[-1].strip("%").lower()
                     rows = [
                         u
                         for u in rows
@@ -147,11 +168,16 @@ class FakeCursor:
             return
 
         if normalized.startswith("update units set unit_number = %s"):
-            unit_number, address, monthly_rent, tenant_name, uid = params
-            if any(u["unit_number"] == unit_number and u["id"] != uid for u in self.store.units):
+            unit_number, address, monthly_rent, tenant_name, uid, owner_id = params
+            if any(
+                u["owner_id"] == owner_id
+                and u["unit_number"] == unit_number
+                and u["id"] != uid
+                for u in self.store.units
+            ):
                 raise IntegrityError(msg="Duplicate entry", errno=1062)
             for u in self.store.units:
-                if u["id"] == uid:
+                if u["id"] == uid and u["owner_id"] == owner_id:
                     u["unit_number"] = unit_number
                     u["address"] = address
                     u["monthly_rent"] = Decimal(str(monthly_rent))
@@ -161,16 +187,18 @@ class FakeCursor:
 
         if normalized.startswith("update units set is_archived = 1"):
             uid = int(params[0])
+            oid = int(params[1]) if len(params) > 1 else None
             for u in self.store.units:
-                if u["id"] == uid:
+                if u["id"] == uid and (oid is None or u["owner_id"] == oid):
                     u["is_archived"] = 1
                     u["archived_at"] = datetime.now(timezone.utc)
             return
 
         if normalized.startswith("update units set is_archived = 0"):
             uid = int(params[0])
+            oid = int(params[1]) if len(params) > 1 else None
             for u in self.store.units:
-                if u["id"] == uid:
+                if u["id"] == uid and (oid is None or u["owner_id"] == oid):
                     u["is_archived"] = 0
                     u["archived_at"] = None
             return

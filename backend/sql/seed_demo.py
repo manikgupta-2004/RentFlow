@@ -49,24 +49,35 @@ def seed_demo_data(app=None, reset=False):
             mgr_hash = bcrypt.generate_password_hash(DEMO_MANAGER_PASSWORD).decode("utf-8")
             con_hash = bcrypt.generate_password_hash(DEMO_CONTRACTOR_PASSWORD).decode("utf-8")
 
-            users_spec = [
+            cursor.execute(
+                """
+                INSERT INTO users (name, email, password_hash, role)
+                VALUES (%s, %s, %s, %s)
+                """,
                 ("Priya Nair", DEMO_MANAGER_EMAIL, mgr_hash, "manager"),
-                ("Ramesh Kumar", "ramesh@rentflow.demo", con_hash, "contractor"),
-                ("Suresh Verma", "suresh@rentflow.demo", con_hash, "contractor"),
-                ("Anita Joshi", "anita@rentflow.demo", con_hash, "contractor"),
+            )
+            mgr_id = cursor.lastrowid
+            cursor.execute(
+                "UPDATE users SET owner_id = %s WHERE id = %s",
+                (mgr_id, mgr_id),
+            )
+
+            contractors_spec = [
+                ("Ramesh Kumar", "ramesh@rentflow.demo"),
+                ("Suresh Verma", "suresh@rentflow.demo"),
+                ("Anita Joshi", "anita@rentflow.demo"),
             ]
-            user_ids = {}
-            for name, email, pw_hash, role in users_spec:
+            user_ids = {DEMO_MANAGER_EMAIL: mgr_id}
+            for name, email in contractors_spec:
                 cursor.execute(
                     """
-                    INSERT INTO users (name, email, password_hash, role)
-                    VALUES (%s, %s, %s, %s)
+                    INSERT INTO users (name, email, password_hash, role, owner_id)
+                    VALUES (%s, %s, %s, 'contractor', %s)
                     """,
-                    (name, email, pw_hash, role),
+                    (name, email, con_hash, mgr_id),
                 )
                 user_ids[email] = cursor.lastrowid
 
-            mgr_id = user_ids[DEMO_MANAGER_EMAIL]
             ramesh_id = user_ids["ramesh@rentflow.demo"]
             suresh_id = user_ids["suresh@rentflow.demo"]
             anita_id = user_ids["anita@rentflow.demo"]
@@ -83,10 +94,11 @@ def seed_demo_data(app=None, reset=False):
             for unit_no, addr, rent, tenant, archived in units_spec:
                 cursor.execute(
                     """
-                    INSERT INTO units (unit_number, address, monthly_rent, tenant_name, is_archived, archived_at)
-                    VALUES (%s, %s, %s, %s, %s, %s)
+                    INSERT INTO units (owner_id, unit_number, address, monthly_rent, tenant_name, is_archived, archived_at)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
+                        mgr_id,
                         unit_no,
                         addr,
                         rent,

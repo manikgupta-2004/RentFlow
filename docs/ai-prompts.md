@@ -93,3 +93,14 @@ The assistant decluttered `frontend/index.html` (spacious hero + features + dedi
 
 ### What you corrected
 Replaced the single generic `login.html` white-box toggle (where both buttons had visually collided) with dedicated split-screen role portals and moved `login.html` to a clean redirect shim.
+
+## Public Owner Sign Up & multi-owner workspace isolation
+
+### Prompt
+Pointed out that a single-owner setup prevents any new property owner from registering their own properties on RentFlow, and asked for a clean **Sign Up** button on the Home and Owner Login pages so new users can sign up and register their own units.
+
+### What you got
+Added `owner_id` workspace isolation across `backend/sql/schema.sql`, `auth`, `units`, `rent`, `maintenance`, `dashboard`, and `seed_demo.py`; enabled public `manager` Sign Up while keeping `contractor` creation manager-only; simplified `frontend/index.html` with Sign In / Sign Up CTAs and `frontend/owner-login.html` with a Sign In / Sign Up toggle; and added `test_multi_owner_signup_and_workspace_isolation` against live MySQL.
+
+### What you corrected
+Replaced the single-company `"Workspace already initialized"` block with a true multi-owner workspace boundary (`uq_units_owner_number`) so every new owner starts with an empty portfolio and cannot access another owner's units, payments, requests, or contractors.

@@ -32,15 +32,22 @@
           <a href="contractor-login.html" class="small text-decoration-none">Contractor Login &rarr;</a>
         </div>
 
-        <h1 class="h3 fw-bold mb-1">Owner / Manager Login</h1>
-        <p class="text-muted small mb-4">Sign in to open your RentFlow dashboard.</p>
+        <h1 id="ownerAuthHeading" class="h3 fw-bold mb-1">Owner / Manager Login</h1>
+        <p id="ownerAuthSubheading" class="text-muted small mb-3">
+          Sign in to open your RentFlow dashboard.
+        </p>
+
+        <div class="btn-group w-100 mb-4" role="group" aria-label="Owner authentication mode">
+          <button id="tabSignIn" type="button" class="btn btn-primary fw-semibold">Sign In</button>
+          <button id="tabSignUp" type="button" class="btn btn-outline-primary fw-semibold">Sign Up</button>
+        </div>
 
         <div id="loginError" class="alert alert-danger d-none py-2 small" role="alert"></div>
 
         <form id="loginForm" novalidate>
           <div class="mb-3">
             <label for="loginEmail" class="form-label fw-medium small">Email address</label>
-            <input type="email" class="form-control" id="loginEmail" placeholder="manager@rentflow.demo" required />
+            <input type="email" class="form-control" id="loginEmail" placeholder="you@example.com" required />
           </div>
           <div class="mb-4">
             <label for="loginPassword" class="form-label fw-medium small">Password</label>
@@ -51,24 +58,24 @@
           </button>
         </form>
 
-        <!-- Shown ONLY when the database has zero users -->
-        <div id="bootstrapSection" class="d-none mt-4 pt-4 border-top">
-          <h6 class="fw-semibold mb-1">First-Time Setup</h6>
-          <p class="text-muted small mb-3">Create the initial Owner / Manager account.</p>
-          <div id="bootstrapError" class="alert alert-danger d-none py-2 small" role="alert"></div>
-          <form id="bootstrapForm">
-            <div class="mb-2">
-              <input type="text" class="form-control form-control-sm" id="bootstrapName" placeholder="Full name" required />
-            </div>
-            <div class="mb-2">
-              <input type="email" class="form-control form-control-sm" id="bootstrapEmail" placeholder="Owner email" required />
-            </div>
-            <div class="mb-3">
-              <input type="password" class="form-control form-control-sm" id="bootstrapPassword" placeholder="Password (min 8 chars)" required minlength="8" />
-            </div>
-            <button type="submit" class="btn btn-outline-primary btn-sm w-100">Create Owner Account</button>
-          </form>
-        </div>
+        <form id="registerForm" class="d-none" novalidate>
+          <div id="registerError" class="alert alert-danger d-none py-2 small" role="alert"></div>
+          <div class="mb-3">
+            <label for="registerName" class="form-label fw-medium small">Full name</label>
+            <input type="text" class="form-control" id="registerName" placeholder="e.g. Rohan Sharma" required />
+          </div>
+          <div class="mb-3">
+            <label for="registerEmail" class="form-label fw-medium small">Email address</label>
+            <input type="email" class="form-control" id="registerEmail" placeholder="you@example.com" required />
+          </div>
+          <div class="mb-4">
+            <label for="registerPassword" class="form-label fw-medium small">Password</label>
+            <input type="password" class="form-control" id="registerPassword" placeholder="Min 8 chars, upper, lower & number" required minlength="8" />
+          </div>
+          <button id="registerSubmitBtn" type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+            Create Owner Account
+          </button>
+        </form>
       </div>
     </main>
   </div>

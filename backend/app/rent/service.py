@@ -54,7 +54,7 @@ def is_month_overdue(billing_month_date, today=None, grace_period_days=5):
     return ref_today >= cutoff
 
 
-def get_active_rent_alerts(cursor, grace_period_days, ref_date=None):
+def get_active_rent_alerts(cursor, grace_period_days, owner_id, ref_date=None):
     """Return active (non-dismissed) rent alerts for the current month past grace period."""
     today = ref_date or date.today()
     month_date = date(today.year, today.month, 1)
@@ -86,12 +86,13 @@ def get_active_rent_alerts(cursor, grace_period_days, ref_date=None):
             ON rp.unit_id = u.id AND rp.billing_month = %s
         LEFT JOIN rent_alert_dismissals rad
             ON rad.unit_id = u.id AND rad.billing_month = %s
-        WHERE u.is_archived = 0
+        WHERE u.owner_id = %s
+          AND u.is_archived = 0
           AND (rp.id IS NULL OR rp.classification = 'underpaid')
           AND rad.id IS NULL
         ORDER BY u.unit_number ASC
         """,
-        (month_date, month_date),
+        (month_date, month_date, owner_id),
     )
 
     alerts = []

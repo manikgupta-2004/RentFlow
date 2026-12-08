@@ -21,6 +21,7 @@ def _serialize_user(user):
         "name": user["name"],
         "email": user["email"],
         "role": user["role"],
+        "owner_id": user.get("owner_id") or user["id"],
         "is_active": bool(user["is_active"]),
     }
 
@@ -49,41 +50,54 @@ def register():
     if role not in VALID_ROLES:
         return jsonify({"error": "Role must be 'manager' or 'contractor'"}), 400
 
-    with db_cursor(dictionary=True, commit=True) as (_conn, cursor):
-        cursor.execute("SELECT COUNT(*) AS total FROM users")
-        user_count = cursor.fetchone()["total"]
-
-        if user_count > 0:
-            verify_jwt_in_request()
-            actor = load_authenticated_user()
-            if not actor:
-                return jsonify({"error": "Account not found or inactive"}), 401
-            if actor["role"] != "manager":
-                return (
-                    jsonify({"error": "Forbidden: only property managers can create users"}),
-                    403,
-                )
-        elif role != "manager":
+    jwt_payload = verify_jwt_in_request(optional=True)
+    if jwt_payload is not None:
+        actor = load_authenticated_user()
+        if not actor:
+            return jsonify({"error": "Account not found or inactive"}), 401
+        if actor["role"] != "manager":
             return (
-                jsonify({"error": "First bootstrap account must have role 'manager'"}),
+                jsonify({"error": "Forbidden: only property managers can create users"}),
+                403,
+            )
+        workspace_owner_id = actor["workspace_id"]
+    else:
+        if role != "manager":
+            return (
+                jsonify(
+                    {
+                        "error": (
+                            "Only Property Owner / Manager accounts can sign up publicly. "
+                            "Ask your property manager to create a contractor account."
+                        )
+                    }
+                ),
                 400,
             )
+        workspace_owner_id = None
 
+    with db_cursor(dictionary=True, commit=True) as (_conn, cursor):
         password_hash = bcrypt.generate_password_hash(password).decode("utf-8")
         try:
             cursor.execute(
                 """
-                INSERT INTO users (name, email, password_hash, role)
-                VALUES (%s, %s, %s, %s)
+                INSERT INTO users (name, email, password_hash, role, owner_id)
+                VALUES (%s, %s, %s, %s, %s)
                 """,
-                (name, email, password_hash, role),
+                (name, email, password_hash, role, workspace_owner_id),
             )
             new_id = cursor.lastrowid
         except IntegrityError:
             return jsonify({"error": "An account with this email already exists"}), 409
 
+        if workspace_owner_id is None:
+            cursor.execute(
+                "UPDATE users SET owner_id = %s WHERE id = %s",
+                (new_id, new_id),
+            )
+
         cursor.execute(
-            "SELECT id, name, email, role, is_active FROM users WHERE id = %s",
+            "SELECT id, name, email, role, owner_id, is_active FROM users WHERE id = %s",
             (new_id,),
         )
         created = cursor.fetchone()
@@ -104,7 +118,7 @@ def login():
     with db_cursor(dictionary=True) as (_conn, cursor):
         cursor.execute(
             """
-            SELECT id, name, email, password_hash, role, is_active
+            SELECT id, name, email, password_hash, role, owner_id, is_active
             FROM users
             WHERE email = %s
             """,
@@ -134,15 +148,17 @@ def me():
 @auth_bp.get("/contractors")
 @role_required("manager")
 def list_contractors():
-    """Return active maintenance contractors (manager-only)."""
+    """Return active maintenance contractors scoped to the manager's workspace."""
+    workspace_id = g.current_user["workspace_id"]
     with db_cursor(dictionary=True) as (_conn, cursor):
         cursor.execute(
             """
-            SELECT id, name, email, role, is_active, created_at
+            SELECT id, name, email, role, owner_id, is_active, created_at
             FROM users
-            WHERE role = 'contractor' AND is_active = 1
+            WHERE role = 'contractor' AND is_active = 1 AND owner_id = %s
             ORDER BY name ASC
-            """
+            """,
+            (workspace_id,),
         )
         contractors = [_serialize_user(row) for row in cursor.fetchall()]
     return jsonify({"contractors": contractors}), 200

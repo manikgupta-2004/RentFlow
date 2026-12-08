@@ -1,7 +1,7 @@
 """Property units management API routes (Property Manager only)."""
 
 from decimal import Decimal, InvalidOperation
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, g, jsonify, request
 from mysql.connector import IntegrityError
 
 from ..auth import role_required
@@ -53,15 +53,30 @@ def _validate_unit_payload(data):
     }, None
 
 
+def _fetch_owned_unit(cursor, unit_id, workspace_id):
+    """Fetch a single unit record scoped to the owner's workspace."""
+    cursor.execute(
+        """
+        SELECT id, unit_number, address, monthly_rent, tenant_name,
+               is_archived, archived_at, created_at, updated_at
+        FROM units
+        WHERE id = %s AND owner_id = %s
+        """,
+        (unit_id, workspace_id),
+    )
+    return cursor.fetchone()
+
+
 @units_bp.get("")
 @role_required("manager")
 def list_units():
-    """List portfolio units, defaulting to active (non-archived) units."""
+    """List portfolio units scoped to the owner's workspace, defaulting to active units."""
     include_archived = (request.args.get("include_archived") or "false").lower()
     search = (request.args.get("search") or "").strip()
+    workspace_id = g.current_user["workspace_id"]
 
-    conditions = []
-    params = []
+    conditions = ["owner_id = %s"]
+    params = [workspace_id]
 
     if include_archived == "false":
         conditions.append("is_archived = 0")
@@ -107,17 +122,9 @@ def list_units():
 @role_required("manager")
 def get_unit(unit_id):
     """Fetch a single unit along with its maintenance requests and rent payments."""
+    workspace_id = g.current_user["workspace_id"]
     with db_cursor(dictionary=True) as (_conn, cursor):
-        cursor.execute(
-            """
-            SELECT id, unit_number, address, monthly_rent, tenant_name,
-                   is_archived, archived_at, created_at, updated_at
-            FROM units
-            WHERE id = %s
-            """,
-            (unit_id,),
-        )
-        unit = cursor.fetchone()
+        unit = _fetch_owned_unit(cursor, unit_id, workspace_id)
         if not unit:
             return jsonify({"error": "Unit not found"}), 404
 
@@ -194,14 +201,16 @@ def create_unit():
     if error:
         return jsonify({"error": error}), 400
 
+    workspace_id = g.current_user["workspace_id"]
     with db_cursor(dictionary=True, commit=True) as (_conn, cursor):
         try:
             cursor.execute(
                 """
-                INSERT INTO units (unit_number, address, monthly_rent, tenant_name)
-                VALUES (%s, %s, %s, %s)
+                INSERT INTO units (owner_id, unit_number, address, monthly_rent, tenant_name)
+                VALUES (%s, %s, %s, %s, %s)
                 """,
                 (
+                    workspace_id,
                     payload["unit_number"],
                     payload["address"],
                     payload["monthly_rent"],
@@ -212,16 +221,7 @@ def create_unit():
         except IntegrityError:
             return jsonify({"error": "A unit with this unit number already exists"}), 409
 
-        cursor.execute(
-            """
-            SELECT id, unit_number, address, monthly_rent, tenant_name,
-                   is_archived, archived_at, created_at, updated_at
-            FROM units
-            WHERE id = %s
-            """,
-            (unit_id,),
-        )
-        created = cursor.fetchone()
+        created = _fetch_owned_unit(cursor, unit_id, workspace_id)
 
     return jsonify({"unit": _serialize_unit(created)}), 201
 
@@ -234,8 +234,12 @@ def update_unit(unit_id):
     if error:
         return jsonify({"error": error}), 400
 
+    workspace_id = g.current_user["workspace_id"]
     with db_cursor(dictionary=True, commit=True) as (_conn, cursor):
-        cursor.execute("SELECT id FROM units WHERE id = %s", (unit_id,))
+        cursor.execute(
+            "SELECT id FROM units WHERE id = %s AND owner_id = %s",
+            (unit_id, workspace_id),
+        )
         if not cursor.fetchone():
             return jsonify({"error": "Unit not found"}), 404
 
@@ -247,7 +251,7 @@ def update_unit(unit_id):
                     address = %s,
                     monthly_rent = %s,
                     tenant_name = %s
-                WHERE id = %s
+                WHERE id = %s AND owner_id = %s
                 """,
                 (
                     payload["unit_number"],
@@ -255,21 +259,13 @@ def update_unit(unit_id):
                     payload["monthly_rent"],
                     payload["tenant_name"],
                     unit_id,
+                    workspace_id,
                 ),
             )
         except IntegrityError:
             return jsonify({"error": "A unit with this unit number already exists"}), 409
 
-        cursor.execute(
-            """
-            SELECT id, unit_number, address, monthly_rent, tenant_name,
-                   is_archived, archived_at, created_at, updated_at
-            FROM units
-            WHERE id = %s
-            """,
-            (unit_id,),
-        )
-        updated = cursor.fetchone()
+        updated = _fetch_owned_unit(cursor, unit_id, workspace_id)
 
     return jsonify({"unit": _serialize_unit(updated)}), 200
 
@@ -278,9 +274,11 @@ def update_unit(unit_id):
 @role_required("manager")
 def archive_unit(unit_id):
     """Archive a unit without deleting its historical payments or maintenance requests."""
+    workspace_id = g.current_user["workspace_id"]
     with db_cursor(dictionary=True, commit=True) as (_conn, cursor):
         cursor.execute(
-            "SELECT id, is_archived FROM units WHERE id = %s", (unit_id,)
+            "SELECT id, is_archived FROM units WHERE id = %s AND owner_id = %s",
+            (unit_id, workspace_id),
         )
         unit = cursor.fetchone()
         if not unit:
@@ -292,20 +290,11 @@ def archive_unit(unit_id):
             """
             UPDATE units
             SET is_archived = 1, archived_at = NOW()
-            WHERE id = %s
+            WHERE id = %s AND owner_id = %s
             """,
-            (unit_id,),
+            (unit_id, workspace_id),
         )
-        cursor.execute(
-            """
-            SELECT id, unit_number, address, monthly_rent, tenant_name,
-                   is_archived, archived_at, created_at, updated_at
-            FROM units
-            WHERE id = %s
-            """,
-            (unit_id,),
-        )
-        updated = cursor.fetchone()
+        updated = _fetch_owned_unit(cursor, unit_id, workspace_id)
 
     return jsonify({"unit": _serialize_unit(updated)}), 200
 
@@ -314,9 +303,11 @@ def archive_unit(unit_id):
 @role_required("manager")
 def restore_unit(unit_id):
     """Restore an archived unit back into the active portfolio."""
+    workspace_id = g.current_user["workspace_id"]
     with db_cursor(dictionary=True, commit=True) as (_conn, cursor):
         cursor.execute(
-            "SELECT id, is_archived FROM units WHERE id = %s", (unit_id,)
+            "SELECT id, is_archived FROM units WHERE id = %s AND owner_id = %s",
+            (unit_id, workspace_id),
         )
         unit = cursor.fetchone()
         if not unit:
@@ -328,19 +319,10 @@ def restore_unit(unit_id):
             """
             UPDATE units
             SET is_archived = 0, archived_at = NULL
-            WHERE id = %s
+            WHERE id = %s AND owner_id = %s
             """,
-            (unit_id,),
+            (unit_id, workspace_id),
         )
-        cursor.execute(
-            """
-            SELECT id, unit_number, address, monthly_rent, tenant_name,
-                   is_archived, archived_at, created_at, updated_at
-            FROM units
-            WHERE id = %s
-            """,
-            (unit_id,),
-        )
-        updated = cursor.fetchone()
+        updated = _fetch_owned_unit(cursor, unit_id, workspace_id)
 
     return jsonify({"unit": _serialize_unit(updated)}), 200

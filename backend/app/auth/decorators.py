@@ -15,7 +15,7 @@ def load_authenticated_user():
     with db_cursor(dictionary=True) as (_conn, cursor):
         cursor.execute(
             """
-            SELECT id, name, email, role, is_active, created_at
+            SELECT id, name, email, role, owner_id, is_active, created_at
             FROM users
             WHERE id = %s
             """,
@@ -24,6 +24,7 @@ def load_authenticated_user():
         user = cursor.fetchone()
     if not user or not user["is_active"]:
         return None
+    user["workspace_id"] = user["owner_id"] or user["id"]
     return user
 
 

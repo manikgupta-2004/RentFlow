@@ -276,6 +276,104 @@ class Session6E2ESecurityTests(unittest.TestCase):
         self.assertGreaterEqual(len(arch_detail["rent_payments"]), 1)
         self.assertGreaterEqual(len(arch_detail["maintenance_requests"]), 1)
 
+    def test_multi_owner_signup_and_workspace_isolation(self):
+        # Unauthenticated contractor self-signup must still be rejected
+        bad_signup = self.client.post(
+            "/api/auth/register",
+            json={
+                "name": "Unauthorized Contractor",
+                "email": "badcon@example.com",
+                "password": "Password123",
+                "role": "contractor",
+            },
+        )
+        self.assertEqual(bad_signup.status_code, 400)
+
+        # Public Owner B can sign up cleanly even after Owner A (demo manager) exists
+        owner_b_signup = self.client.post(
+            "/api/auth/register",
+            json={
+                "name": "Rohan Sharma",
+                "email": "rohan@ownerb.test",
+                "password": "Password123",
+                "role": "manager",
+            },
+        )
+        self.assertEqual(owner_b_signup.status_code, 201)
+        owner_b_user = owner_b_signup.get_json()["user"]
+        self.assertEqual(owner_b_user["role"], "manager")
+        self.assertEqual(owner_b_user["owner_id"], owner_b_user["id"])
+
+        owner_b_h = self._login("rohan@ownerb.test", "Password123")
+        priya_h = self._login(DEMO_MANAGER_EMAIL, DEMO_MANAGER_PASSWORD)
+
+        # Owner B starts with an isolated, completely empty workspace
+        self.assertEqual(self.client.get("/api/units", headers=owner_b_h).get_json()["units"], [])
+        self.assertEqual(
+            self.client.get("/api/auth/contractors", headers=owner_b_h).get_json()["contractors"],
+            [],
+        )
+        self.assertEqual(
+            self.client.get("/api/maintenance", headers=owner_b_h).get_json()["requests"],
+            [],
+        )
+        self.assertEqual(
+            self.client.get("/api/rent/alerts?as_of=2026-12-10", headers=owner_b_h).get_json()["count"],
+            0,
+        )
+
+        # Owner B can create unit "Apt 101" even though Demo Owner A already has "Apt 101"
+        b_unit_res = self.client.post(
+            "/api/units",
+            headers=owner_b_h,
+            json={
+                "unit_number": "Apt 101",
+                "address": "99 Lake View, Pune",
+                "monthly_rent": 15000,
+                "tenant_name": "Karan Mehta",
+            },
+        )
+        self.assertEqual(b_unit_res.status_code, 201)
+        b_unit = b_unit_res.get_json()["unit"]
+
+        # Owner B creates their own contractor and cannot see Owner A's contractors or units
+        b_con_res = self.client.post(
+            "/api/auth/register",
+            headers=owner_b_h,
+            json={
+                "name": "Vikram Repair",
+                "email": "vikram@ownerb.test",
+                "password": "Password123",
+                "role": "contractor",
+            },
+        )
+        self.assertEqual(b_con_res.status_code, 201)
+        self.assertEqual(b_con_res.get_json()["user"]["owner_id"], owner_b_user["id"])
+        self.assertEqual(
+            len(self.client.get("/api/auth/contractors", headers=owner_b_h).get_json()["contractors"]),
+            1,
+        )
+
+        # Cross-tenant access attempts must return 404 (not leaked)
+        priya_unit_id = self.client.get("/api/units", headers=priya_h).get_json()["units"][0]["id"]
+        priya_req_id = self.client.get("/api/maintenance", headers=priya_h).get_json()["requests"][0]["id"]
+
+        self.assertEqual(self.client.get(f"/api/units/{priya_unit_id}", headers=owner_b_h).status_code, 404)
+        self.assertEqual(
+            self.client.post(
+                "/api/rent/payments",
+                headers=owner_b_h,
+                json={"unit_id": priya_unit_id, "billing_month": "2026-12", "amount_paid": 1000},
+            ).status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.get(f"/api/maintenance/{priya_req_id}", headers=owner_b_h).status_code,
+            404,
+        )
+        # Owner A cannot see Owner B's newly created unit
+        self.assertEqual(self.client.get(f"/api/units/{b_unit['id']}", headers=priya_h).status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

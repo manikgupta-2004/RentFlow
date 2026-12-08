@@ -34,6 +34,7 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose:** Allowing unauthenticated `POST /api/auth/register` only when `users` is empty (and requiring the first user to be `manager`), then restricting subsequent account creation to authenticated `manager` accounts.
 - **Rejected:** Leaving `POST /api/auth/register` publicly open for any role, or requiring manual SQL inserts before first login.
 - **Why:** Open registration for `manager` accounts would allow any visitor to escalate privileges, while locking registration behind an existing manager would create a chicken-and-egg setup problem on fresh deployments. Checking `SELECT COUNT(*) FROM users` solves first-time setup safely without exposing a permanent backdoor.
+- **Later reversed:** Because a deployed property management platform is unusable for new property owners if registration stops after the first account, added `owner_id` multi-owner workspace scoping across `users`, `units`, and all downstream queries (`rent`, `maintenance`, `dashboard`, `alerts`), opened public **Sign Up** for `manager` accounts (`owner_id = self.id`), and kept `contractor` creation restricted to authenticated managers (so each owner manages an isolated portfolio and team, verified in `test_multi_owner_signup_and_workspace_isolation`).
 
 ## Decision 6 — Bulk rent processing skips invalid/unmatched/duplicate rows while committing valid rows in one transaction
 

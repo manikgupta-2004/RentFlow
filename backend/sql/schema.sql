@@ -7,24 +7,28 @@ CREATE DATABASE IF NOT EXISTS rentflow
 
 USE rentflow;
 
--- 1. Users (Goal 1: Accounts and roles)
+-- 1. Users (Goal 1: Accounts and roles + multi-owner workspace scoping)
 CREATE TABLE IF NOT EXISTS users (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(255) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
   role ENUM('manager', 'contractor') NOT NULL,
+  owner_id INT UNSIGNED NULL DEFAULT NULL,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email),
-  INDEX idx_users_role (role)
+  INDEX idx_users_role (role),
+  INDEX idx_users_owner (owner_id),
+  CONSTRAINT fk_users_owner FOREIGN KEY (owner_id) REFERENCES users (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 2. Rental Units (Goal 2: Units & archiving)
+-- 2. Rental Units (Goal 2: Units & archiving, isolated per owner workspace)
 CREATE TABLE IF NOT EXISTS units (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  owner_id INT UNSIGNED NOT NULL,
   unit_number VARCHAR(50) NOT NULL,
   address VARCHAR(255) NOT NULL,
   monthly_rent DECIMAL(10, 2) NOT NULL,
@@ -34,8 +38,9 @@ CREATE TABLE IF NOT EXISTS units (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_units_number (unit_number),
-  INDEX idx_units_archived (is_archived),
+  UNIQUE KEY uq_units_owner_number (owner_id, unit_number),
+  INDEX idx_units_owner_archived (owner_id, is_archived),
+  CONSTRAINT fk_units_owner FOREIGN KEY (owner_id) REFERENCES users (id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT chk_units_monthly_rent CHECK (monthly_rent > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

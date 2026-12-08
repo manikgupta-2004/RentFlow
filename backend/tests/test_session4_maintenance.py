@@ -54,13 +54,14 @@ class FakeMaintCursor:
             return
 
         if norm.startswith("insert into users"):
-            name, email, pw_hash, role = params
+            name, email, pw_hash, role, owner_id = params
             row = {
                 "id": self.store._user_seq,
                 "name": name,
                 "email": email,
                 "password_hash": pw_hash,
                 "role": role,
+                "owner_id": owner_id,
                 "is_active": 1,
                 "created_at": datetime.now(timezone.utc),
             }
@@ -69,9 +70,21 @@ class FakeMaintCursor:
             self.lastrowid = row["id"]
             return
 
+        if norm.startswith("update users set owner_id = %s where id = %s"):
+            owner_id, uid = int(params[0]), int(params[1])
+            for u in self.store.users:
+                if u["id"] == uid:
+                    u["owner_id"] = owner_id
+            return
+
         if "from users where id = %s" in norm:
             uid = int(params[0])
-            self._results = [dict(u) for u in self.store.users if u["id"] == uid]
+            oid = int(params[1]) if "owner_id = %s" in norm and len(params) > 1 else None
+            self._results = [
+                dict(u)
+                for u in self.store.users
+                if u["id"] == uid and (oid is None or u.get("owner_id") == oid)
+            ]
             return
 
         if "from users where email = %s" in norm:
@@ -80,10 +93,11 @@ class FakeMaintCursor:
             return
 
         if norm.startswith("insert into units"):
-            unit_number, address, monthly_rent, tenant_name = params
+            owner_id, unit_number, address, monthly_rent, tenant_name = params
             now = datetime.now(timezone.utc)
             row = {
                 "id": self.store._unit_seq,
+                "owner_id": owner_id,
                 "unit_number": unit_number,
                 "address": address,
                 "monthly_rent": Decimal(str(monthly_rent)),
@@ -106,7 +120,8 @@ class FakeMaintCursor:
                     u["archived_at"] = datetime.now(timezone.utc)
             return
 
-        if "from units where is_archived = 0" in norm:
+        if "from units where owner_id = %s" in norm:
+            oid = int(params[0])
             self._results = [
                 {
                     "id": u["id"],
@@ -115,23 +130,38 @@ class FakeMaintCursor:
                     "is_archived": u["is_archived"],
                 }
                 for u in sorted(self.store.units, key=lambda x: x["unit_number"])
-                if u["is_archived"] == 0
+                if u["owner_id"] == oid and ("is_archived = 0" not in norm or u["is_archived"] == 0)
             ]
             return
 
         if norm.startswith("select id, unit_number, is_archived from units where id = %s"):
             uid = int(params[0])
-            self._results = [dict(u) for u in self.store.units if u["id"] == uid]
+            oid = int(params[1]) if len(params) > 1 else None
+            self._results = [
+                dict(u)
+                for u in self.store.units
+                if u["id"] == uid and (oid is None or u["owner_id"] == oid)
+            ]
             return
 
         if norm.startswith("select id, is_archived from units where id = %s"):
             uid = int(params[0])
-            self._results = [dict(u) for u in self.store.units if u["id"] == uid]
+            oid = int(params[1]) if len(params) > 1 else None
+            self._results = [
+                dict(u)
+                for u in self.store.units
+                if u["id"] == uid and (oid is None or u["owner_id"] == oid)
+            ]
             return
 
         if "from units where id = %s" in norm:
             uid = int(params[0])
-            self._results = [dict(u) for u in self.store.units if u["id"] == uid]
+            oid = int(params[1]) if len(params) > 1 else None
+            self._results = [
+                dict(u)
+                for u in self.store.units
+                if u["id"] == uid and (oid is None or u["owner_id"] == oid)
+            ]
             return
 
         if "from rent_payments where unit_id = %s" in norm:
@@ -312,8 +342,15 @@ class FakeMaintCursor:
 
         if "select count(*) as total from maintenance_requests mr" in norm:
             rows = list(self.store.requests)
+            if "u.owner_id = %s" in norm and params:
+                oid = int(params[0])
+                rows = [
+                    r
+                    for r in rows
+                    if next(u for u in self.store.units if u["id"] == r["unit_id"])["owner_id"] == oid
+                ]
             if "ra_scope.contractor_id = %s" in norm:
-                cid = int(params[0])
+                cid = int(params[1] if "u.owner_id = %s" in norm else params[0])
                 rows = [
                     r
                     for r in rows
@@ -328,16 +365,22 @@ class FakeMaintCursor:
         if "from maintenance_requests mr" in norm:
             rows = []
             for r in self.store.requests:
-                if "where mr.id = %s" in norm and r["id"] != int(params[0]):
-                    continue
-                if "ra_scope.contractor_id = %s" in norm:
-                    cid = int(params[0])
-                    if not any(
-                        a["request_id"] == r["id"] and a["contractor_id"] == cid
-                        for a in self.store.assignments
-                    ):
-                        continue
                 unit = next(u for u in self.store.units if u["id"] == r["unit_id"])
+                if "where mr.id = %s" in norm:
+                    if r["id"] != int(params[0]):
+                        continue
+                    if "u.owner_id = %s" in norm and len(params) > 1 and unit["owner_id"] != int(params[1]):
+                        continue
+                else:
+                    if "u.owner_id = %s" in norm and unit["owner_id"] != int(params[0]):
+                        continue
+                    if "ra_scope.contractor_id = %s" in norm:
+                        cid = int(params[1] if "u.owner_id = %s" in norm else params[0])
+                        if not any(
+                            a["request_id"] == r["id"] and a["contractor_id"] == cid
+                            for a in self.store.assignments
+                        ):
+                            continue
                 creator = next(u for u in self.store.users if u["id"] == r["created_by"])
                 rows.append(
                     {

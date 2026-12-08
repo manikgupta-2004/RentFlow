@@ -39,28 +39,37 @@ def get_summary():
 
     with db_cursor(dictionary=True) as (_conn, cursor):
         if user["role"] == "manager":
+            workspace_id = user["workspace_id"]
             cursor.execute(
-                "SELECT COUNT(*) AS cnt FROM maintenance_requests WHERE status != 'Resolved'"
+                """
+                SELECT COUNT(*) AS cnt
+                FROM maintenance_requests mr
+                JOIN units u ON u.id = mr.unit_id
+                WHERE u.owner_id = %s AND mr.status != 'Resolved'
+                """,
+                (workspace_id,),
             )
             open_requests = cursor.fetchone()["cnt"]
 
             cursor.execute(
                 """
                 SELECT COUNT(*) AS cnt
-                FROM maintenance_requests
-                WHERE status = 'Resolved' AND resolved_at >= %s
+                FROM maintenance_requests mr
+                JOIN units u ON u.id = mr.unit_id
+                WHERE u.owner_id = %s AND mr.status = 'Resolved' AND mr.resolved_at >= %s
                 """,
-                (this_week_dt,),
+                (workspace_id, this_week_dt),
             )
             resolved_this_week = cursor.fetchone()["cnt"]
 
             cursor.execute(
                 """
-                SELECT COALESCE(SUM(amount_paid), 0) AS total
-                FROM rent_payments
-                WHERE billing_month = %s
+                SELECT COALESCE(SUM(rp.amount_paid), 0) AS total
+                FROM rent_payments rp
+                JOIN units u ON u.id = rp.unit_id
+                WHERE u.owner_id = %s AND rp.billing_month = %s
                 """,
-                (current_month,),
+                (workspace_id, current_month),
             )
             rent_collected = float(cursor.fetchone()["total"])
 
@@ -71,17 +80,25 @@ def get_summary():
                     FROM units u
                     LEFT JOIN rent_payments rp
                         ON rp.unit_id = u.id AND rp.billing_month = %s
-                    WHERE u.is_archived = 0
+                    WHERE u.owner_id = %s
+                      AND u.is_archived = 0
                       AND (rp.id IS NULL OR rp.classification = 'underpaid')
                     """,
-                    (current_month,),
+                    (current_month, workspace_id),
                 )
                 overdue_units = cursor.fetchone()["cnt"]
             else:
                 overdue_units = 0
 
             cursor.execute(
-                "SELECT status, COUNT(*) AS cnt FROM maintenance_requests GROUP BY status"
+                """
+                SELECT mr.status, COUNT(*) AS cnt
+                FROM maintenance_requests mr
+                JOIN units u ON u.id = mr.unit_id
+                WHERE u.owner_id = %s
+                GROUP BY mr.status
+                """,
+                (workspace_id,),
             )
             status_map = {row["status"]: row["cnt"] for row in cursor.fetchall()}
 
@@ -90,10 +107,11 @@ def get_summary():
                 SELECT u.id, u.name, COUNT(ra.request_id) AS cnt
                 FROM users u
                 LEFT JOIN request_assignments ra ON ra.contractor_id = u.id
-                WHERE u.role = 'contractor' AND u.is_active = 1
+                WHERE u.role = 'contractor' AND u.is_active = 1 AND u.owner_id = %s
                 GROUP BY u.id, u.name
                 ORDER BY u.name ASC
-                """
+                """,
+                (workspace_id,),
             )
             by_contractor = [
                 {"id": r["id"], "name": r["name"], "count": r["cnt"]}
@@ -102,13 +120,14 @@ def get_summary():
 
             cursor.execute(
                 """
-                SELECT DATE_SUB(DATE(resolved_at), INTERVAL WEEKDAY(resolved_at) DAY) AS week_start,
+                SELECT DATE_SUB(DATE(mr.resolved_at), INTERVAL WEEKDAY(mr.resolved_at) DAY) AS week_start,
                        COUNT(*) AS cnt
-                FROM maintenance_requests
-                WHERE status = 'Resolved' AND resolved_at >= %s
+                FROM maintenance_requests mr
+                JOIN units u ON u.id = mr.unit_id
+                WHERE u.owner_id = %s AND mr.status = 'Resolved' AND mr.resolved_at >= %s
                 GROUP BY week_start
                 """,
-                (eight_weeks_ago_dt,),
+                (workspace_id, eight_weeks_ago_dt),
             )
             weekly_counts = {
                 (r["week_start"].isoformat() if hasattr(r["week_start"], "isoformat") else str(r["week_start"])): r["cnt"]

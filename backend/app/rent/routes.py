@@ -36,7 +36,7 @@ def _csv_safe(value):
     return text
 
 
-def _build_rent_roll(cursor, month_date, grace_period_days, today=None):
+def _build_rent_roll(cursor, month_date, grace_period_days, owner_id, today=None):
     cursor.execute(
         """
         SELECT
@@ -54,10 +54,10 @@ def _build_rent_roll(cursor, month_date, grace_period_days, today=None):
         FROM units u
         LEFT JOIN rent_payments rp
             ON rp.unit_id = u.id AND rp.billing_month = %s
-        WHERE u.is_archived = 0
+        WHERE u.owner_id = %s AND u.is_archived = 0
         ORDER BY u.unit_number ASC
         """,
-        (month_date,),
+        (month_date, owner_id),
     )
     rows = cursor.fetchall()
     overdue_flag = is_month_overdue(month_date, today=today, grace_period_days=grace_period_days)
@@ -122,8 +122,9 @@ def get_rent_roll():
         return jsonify({"error": str(exc)}), 400
 
     grace_days = current_app.config["RENT_GRACE_PERIOD_DAYS"]
+    workspace_id = g.current_user["workspace_id"]
     with db_cursor(dictionary=True) as (_conn, cursor):
-        roll, summary = _build_rent_roll(cursor, month_date, grace_days)
+        roll, summary = _build_rent_roll(cursor, month_date, grace_days, workspace_id)
 
     return (
         jsonify(
@@ -145,8 +146,8 @@ def list_payments():
     raw_month = request.args.get("month")
     unit_id = request.args.get("unit_id")
 
-    conditions = []
-    params = []
+    conditions = ["u.owner_id = %s"]
+    params = [g.current_user["workspace_id"]]
 
     if raw_month:
         try:
@@ -223,10 +224,11 @@ def record_payment():
 
     notes = (data.get("notes") or "").strip()[:255] or None
 
+    workspace_id = g.current_user["workspace_id"]
     with db_cursor(dictionary=True, commit=True) as (_conn, cursor):
         cursor.execute(
-            "SELECT id, unit_number, monthly_rent, is_archived FROM units WHERE id = %s",
-            (unit_id,),
+            "SELECT id, unit_number, monthly_rent, is_archived FROM units WHERE id = %s AND owner_id = %s",
+            (unit_id, workspace_id),
         )
         unit = cursor.fetchone()
         if not unit:
@@ -326,17 +328,24 @@ def bulk_record_payments():
     }
     results = []
 
+    workspace_id = g.current_user["workspace_id"]
     with db_cursor(dictionary=True, commit=True) as (_conn, cursor):
         cursor.execute(
-            "SELECT id, unit_number, monthly_rent, is_archived FROM units"
+            "SELECT id, unit_number, monthly_rent, is_archived FROM units WHERE owner_id = %s",
+            (workspace_id,),
         )
         units_by_number = {
             row["unit_number"].strip().lower(): row for row in cursor.fetchall()
         }
 
         cursor.execute(
-            "SELECT unit_id FROM rent_payments WHERE billing_month = %s",
-            (month_date,),
+            """
+            SELECT rp.unit_id
+            FROM rent_payments rp
+            JOIN units u ON u.id = rp.unit_id
+            WHERE rp.billing_month = %s AND u.owner_id = %s
+            """,
+            (month_date, workspace_id),
         )
         existing_unit_ids = {row["unit_id"] for row in cursor.fetchall()}
         seen_in_batch = set()
@@ -485,8 +494,9 @@ def export_rent_roll_csv():
         return jsonify({"error": str(exc)}), 400
 
     grace_days = current_app.config["RENT_GRACE_PERIOD_DAYS"]
+    workspace_id = g.current_user["workspace_id"]
     with db_cursor(dictionary=True) as (_conn, cursor):
-        roll, _summary = _build_rent_roll(cursor, month_date, grace_days)
+        roll, _summary = _build_rent_roll(cursor, month_date, grace_days, workspace_id)
 
     buf = io.StringIO()
     writer = csv.writer(buf)
@@ -548,8 +558,9 @@ def get_alerts():
         return jsonify({"error": str(exc)}), 400
 
     grace_days = current_app.config["RENT_GRACE_PERIOD_DAYS"]
+    workspace_id = g.current_user["workspace_id"]
     with db_cursor(dictionary=True) as (_conn, cursor):
-        result = get_active_rent_alerts(cursor, grace_days, ref_date=ref_date)
+        result = get_active_rent_alerts(cursor, grace_days, workspace_id, ref_date=ref_date)
 
     return jsonify(result), 200
 
@@ -582,10 +593,11 @@ def dismiss_alert():
             400,
         )
 
+    workspace_id = g.current_user["workspace_id"]
     with db_cursor(dictionary=True, commit=True) as (_conn, cursor):
         cursor.execute(
-            "SELECT id, is_archived FROM units WHERE id = %s",
-            (unit_id,),
+            "SELECT id, is_archived FROM units WHERE id = %s AND owner_id = %s",
+            (unit_id, workspace_id),
         )
         unit = cursor.fetchone()
         if not unit:
@@ -604,7 +616,9 @@ def dismiss_alert():
         except IntegrityError:
             pass  # Already dismissed for this month
 
-        updated_alerts = get_active_rent_alerts(cursor, grace_days, ref_date=ref_date)
+        updated_alerts = get_active_rent_alerts(
+            cursor, grace_days, workspace_id, ref_date=ref_date
+        )
 
     return (
         jsonify(

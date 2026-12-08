@@ -10,12 +10,14 @@ Answer each of these, in your own words.
      - `email` `VARCHAR(255) NOT NULL UNIQUE`
      - `password_hash` `VARCHAR(255) NOT NULL` (bcrypt hash, never plaintext)
      - `role` `ENUM('manager', 'contractor') NOT NULL`
+     - `owner_id` `INT UNSIGNED NULL FK -> users.id` (workspace root owner; self-referencing for owners, inherited by contractors/co-managers)
      - `is_active` `TINYINT(1) NOT NULL DEFAULT 1`
      - `created_at` `DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP`
      - `updated_at` `DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`
   2. **`units`**
      - `id` `INT UNSIGNED AUTO_INCREMENT PK`
-     - `unit_number` `VARCHAR(50) NOT NULL UNIQUE`
+     - `owner_id` `INT UNSIGNED NOT NULL FK -> users.id`
+     - `unit_number` `VARCHAR(50) NOT NULL` (`UNIQUE KEY uq_units_owner_number (owner_id, unit_number)`)
      - `address` `VARCHAR(255) NOT NULL`
      - `monthly_rent` `DECIMAL(10, 2) NOT NULL` (`CHECK (monthly_rent > 0)`)
      - `tenant_name` `VARCHAR(120) NOT NULL`
@@ -69,6 +71,8 @@ Answer each of these, in your own words.
 
 - **Which relationships are one-to-many, and which are many-to-many?**
   - **One-to-many:**
+    - `users (1) -> (N) users` (owner workspace to contractors / co-managers via `owner_id`)
+    - `users (1) -> (N) units` (owner workspace to units via `owner_id`)
     - `units (1) -> (N) rent_payments`
     - `units (1) -> (N) maintenance_requests`
     - `units (1) -> (N) rent_alert_dismissals`
@@ -79,7 +83,7 @@ Answer each of these, in your own words.
     - `maintenance_requests (M) <-> (N) users` (contractors) via `request_assignments`, allowing multiple contractors per request and multiple requests per contractor.
 
 - **Which constraints are enforced by the database, and which by application code — and why did you draw the line there?**
-  - **Enforced by MySQL:** Primary keys, foreign keys (`ON DELETE RESTRICT` on units/users/history so archived units or users cannot break historical audit trails), `UNIQUE` constraints (`users.email`, `units.unit_number`, `(unit_id, billing_month)` on `rent_payments` and `rent_alert_dismissals`), `ENUM` value domains, positive monetary `CHECK` constraints, and `BEFORE UPDATE` / `BEFORE DELETE` triggers on `maintenance_history` to guarantee append-only immutability.
+  - **Enforced by MySQL:** Primary keys, foreign keys (`ON DELETE RESTRICT` on units/users/history so archived units or users cannot break historical audit trails), `UNIQUE` constraints (`users.email`, `(owner_id, unit_number)` on `units`, `(unit_id, billing_month)` on `rent_payments` and `rent_alert_dismissals`), `ENUM` value domains, positive monetary `CHECK` constraints, and `BEFORE UPDATE` / `BEFORE DELETE` triggers on `maintenance_history` to guarantee append-only immutability.
   - **Enforced by Flask application code:** Role-based permissions (e.g., ensuring `contractor_id` in `request_assignments` actually has `role = 'contractor'`, blocking contractors from rent/unit/assignment routes), the maintenance state-machine transitions (`Reported -> Triaged -> Scheduled -> Resolved`, `Resolved -> Triaged`, and requiring `>= 1` assigned contractor before `Scheduled`), and date-based grace-period alert calculations. Putting role checks and state transitions in Flask keeps error messages explicit and avoids brittle procedural SQL logic.
 
 - **What did you deliberately denormalise?**
