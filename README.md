@@ -23,6 +23,55 @@ Any new Property Owner can click **Sign Up** on the Home page to register and ma
 
 ---
 
+## How to Use RentFlow (Step-by-Step Guide with Examples)
+
+### Step 1 — Sign Up or Sign In
+- **Try as a New Property Owner:** Open https://rentflow-frontend-mocha.vercel.app, click **Owner Sign Up** (or **Sign Up**), and create your account. Every owner receives a private, isolated workspace (`owner_id`).
+- **Or use the Pre-Seeded Demo Portfolio:** Click **Owner Login** and sign in with `manager@rentflow.demo` / `Manager@123`.
+
+### Step 2 — Add Rental Units (**Properties / Units -> + Add Unit**)
+Add properties with a unit number, address, monthly rent (INR), and tenant name:
+
+| Unit Number | Address | Monthly Rent (₹) | Tenant Name |
+| :--- | :--- | :--- | :--- |
+| `Apt 101` | `14 MG Road, Indiranagar` | `18000` | `Keshav Mehta` |
+| `Apt 102` | `14 MG Road, Indiranagar` | `22000` | `Rohit Kapoor` |
+| `Apt 103` | `88 Park Street, Koramangala` | `25000` | `Meera Iyer` |
+| `Apt 104` | `5 Residency Rd, Janakpuri` | `16000` | `Neha Sharma` |
+
+- You can edit details anytime, or click **Archive** to hide a unit from active lists while keeping all of its past rent and repair records intact (use the **Archived** / **All Units** filters to view or **Restore**).
+
+### Step 3 — Add Contractors (**Contractors -> + Add Contractor**)
+Contractors cannot self-register publicly; owners create accounts for their team inside the **Contractors** tab:
+- Example: Name `Vikram Verma`, Email `vikram@example.com`, Password `Contractor@123`
+- Give the contractor those credentials to sign in via **Contractor Login**. They will only see maintenance requests assigned to them—no rent figures or unit financials.
+
+### Step 4 — Record Monthly Rent (**Rent Management** & **Bulk Payments**)
+- **Single payment:** Open **Rent Management**, click **Record Payment**, select a unit, billing month, and amount paid.
+- **Bulk payment import:** Open **Bulk Payments**, choose the billing month, and paste one entry per line in `Unit Number, Amount, Optional Notes` format (or upload a `.csv` file):
+  ```text
+  Apt 101, 18000, Paid via UPI on time
+  Apt 102, 20000, Partial payment — ₹2000 pending
+  Apt 103, 26500, Rent + water maintenance arrears
+  Ghost-999, 12000, Unknown unit test row
+  ```
+  RentFlow automatically classifies each row as `matched` (`Apt 101`), `underpaid` (`Apt 102`), `overpaid` (`Apt 103`), or `unmatched` (`Ghost-999`), and prevents duplicate payments for the same unit and month.
+- **CSV Export:** Open **Reports**, pick a month, and click **Download Rent Roll CSV** to export every active unit's status.
+
+### Step 5 — Log & Track Maintenance Requests (**Maintenance Requests**)
+1. Click **+ New Request**, select a unit (e.g., `Apt 101`), choose a priority (`low`, `medium`, `high`, `urgent`), and enter a description (e.g., `Kitchen sink P-trap leaking under cabinet`).
+2. Click **Open / Timeline** on the request:
+   - Assign one or more contractors (e.g., `Vikram Verma`).
+   - Move status step-by-step: **`Reported` -> `Triaged` -> `Scheduled` -> `Resolved`** *(moving to `Scheduled` requires at least one assigned contractor; resolved requests can be reopened to `Triaged`)*.
+   - Add permanent work notes—every status transition, edit, assignment, and note is recorded in the append-only **Maintenance History** timeline.
+3. Use the search bar, filters (`Unit`, `Status`, `Priority`, `Contractor`), sort dropdown, and pagination controls to locate requests across the portfolio.
+
+### Step 6 — Monitor Rent Alerts & Portfolio Dashboard
+- **Rent Alerts:** Any active unit left unpaid (such as `Apt 104` above) or underpaid (`Apt 102`) after the 5-day grace period appears in **Rent Alerts** with a live badge count in the sidebar. Dismissing an alert clears it only for that billing month and brings it back in future months if rent remains unpaid.
+- **Dashboard:** View live KPIs (`Open Requests`, `Overdue Units`, `Resolved This Week`, `Rent Collected`) and interactive charts (**Requests by Status**, **Requests by Contractor**, and **Resolved Per Week**).
+
+---
+
 ## Core Features
 
 1. **Multi-Owner Workspaces & Server-Side RBAC**

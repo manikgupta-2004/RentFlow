@@ -10,6 +10,7 @@ Fill this in and commit it. This is the first file we open.
 
 ## Notes for the reviewer
 
+- A full step-by-step walkthrough with copy-paste examples (adding units, contractors, bulk rent rows, maintenance requests, and alerts) is included in [README.md](README.md#how-to-use-rentflow-step-by-step-guide-with-examples).
 - Demo data can be seeded into any clean MySQL database via `python backend/sql/init_db.py && python backend/sql/seed_demo.py`.
 - If hosted on Render's free tier, the backend sleeps when idle and the first request can take 30–60 seconds to wake.
 
