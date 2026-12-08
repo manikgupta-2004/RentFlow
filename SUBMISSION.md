@@ -5,7 +5,8 @@ Fill this in and commit it. This is the first file we open.
 ## Links
 
 - **GitHub repository:** https://github.com/manikgupta-2004/RentFlow
-- **Live application:** `<pending live deployment — see docs/deployment.md>`
+- **Live application:** https://rentflow-frontend-mocha.vercel.app
+- **Backend API:** https://rentflow-ud8j.onrender.com/api/health
 
 ## Notes for the reviewer
 
@@ -28,7 +29,7 @@ Fill this in and commit it. This is the first file we open.
 | Frontend | HTML5, CSS3, Bootstrap 5, Vanilla JS, Chart.js | Matches existing frontend fluency with zero build-tool overhead and fast responsive SaaS UI delivery. |
 | Backend | Python, Flask, Flask-JWT-Extended, Flask-Bcrypt, Flask-CORS | Clean modular REST APIs with explicit server-side RBAC decorators and transparent request handling. |
 | Database | MySQL (`mysql-connector-python` raw parameterized SQL) | Relational integrity (FKs, unique constraints, append-only triggers) with explicit transaction control. |
-| Hosting | Local MySQL + dev servers verified; Vercel + Render + managed MySQL configured in `docs/deployment.md` | Free-tier friendly split; awaiting final live deployment step. |
+| Hosting | Vercel (frontend) + Render (Flask + Gunicorn) + TiDB Cloud Serverless (MySQL) | Free-tier cloud split verified end-to-end (`https://rentflow-frontend-mocha.vercel.app` -> `https://rentflow-ud8j.onrender.com`). |
 
 ## Goal checklist
 
