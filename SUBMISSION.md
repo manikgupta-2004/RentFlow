@@ -57,8 +57,8 @@ Approximately **51 minutes** across the 6 initial core build sessions (versus th
 
 1. Add automated browser E2E tests (Playwright/Puppeteer) alongside the 23 backend API/MySQL tests.
 2. Add refresh-token rotation and an audit log export for rent payment edits/adjustments.
-3. **Automated Tenant Overdue Rent Reminders (V2):** Add `tenant_email` and `tenant_phone` columns on `units` (migrated ahead of backend rollout), an idempotent `rent_reminder_logs` table keyed by `(unit_id, billing_month, channel)` to prevent duplicate notifications, owner-scoped `Reply-To` SMTP email reminders triggered daily by an external cron job (avoiding Render free-tier sleep gaps), and 1-click WhatsApp deep-links (`wa.me`) as a zero-cost alternative to DLT-registered paid SMS, alongside photo attachments on maintenance requests.
-4. **Online Tenant Portal & Issue Notifications (V2):** Add an owner-provisioned `tenant` role linked strictly to `units.id` (`unit_id`) so residents can log in, raise repair complaints for their own apartment, and track live status (`Reported -> Triaged -> Scheduled -> Resolved`), triggering instant email/WhatsApp notifications to the Property Owner upon submission and to the assigned Contractor upon assignment.
+3. **Direct Overdue Rent Reminders to Tenants:** Store each tenant's email and phone number on `units` so when rent passes the 5-day grace period, RentFlow can email or message the tenant directly (not just alert the owner on the dashboard), while logging sent reminders per month to prevent duplicates.
+4. **Online Tenant Portal & Complaint Alerts:** Give tenants an owner-created login linked strictly to their own apartment (`unit_id`) so residents can raise repair issues directly and trigger instant email/WhatsApp notifications to the Property Owner (on creation) and to the assigned Contractor (on assignment), alongside repair photo attachments.
 
 ## What are you least happy with in this codebase, and why?
 

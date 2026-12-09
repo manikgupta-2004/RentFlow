@@ -191,19 +191,20 @@ Covers **23 automated tests** across auth/RBAC, unit CRUD/archiving, bulk rent t
 
 ---
 
-## Future Roadmap (V2)
+## Future Goals (Planned Upgrades)
 
-To keep the deployed submission stable while planning cleanly for the next iteration:
+To keep the submitted version stable while continuing to improve RentFlow for real-world users, here are our planned next features:
 
-- **Automated Tenant Overdue Reminders:**
-  - **Schema Expansion:** Add `tenant_email` and `tenant_phone` to `units` (applied via `ALTER TABLE` ahead of backend deployment).
-  - **Idempotent Delivery Log:** Track sent reminders in `rent_reminder_logs` keyed by `UNIQUE (unit_id, billing_month, channel)` so retries never spam tenants twice for the same overdue month.
-  - **Multi-Owner Reply Routing & Cost Efficiency:** Send free SMTP emails with `Reply-To` dynamically set to the unit owner's email, plus 1-click pre-filled WhatsApp reminders (`wa.me`) as a zero-cost alternative to paid DLT-registered SMS gateways.
-  - **Reliable Scheduling:** Trigger a token-protected reminder endpoint daily via external cron (e.g., GitHub Actions) rather than an in-process timer so Render free-tier sleep cycles never skip alerts.
-- **Online Tenant Portal & Issue Notifications:**
-  - **Unit-Scoped Tenant Role:** Extend `users.role` with `tenant` linked to `units.id` (`unit_id`), provisioned by the unit's Property Owner so residents can log in safely and only view/submit requests for their own apartment.
-  - **Two-Stage Routing Alerts:** Notify the Property Owner via email/WhatsApp as soon as a tenant raises a complaint (`Reported`), and notify the assigned Contractor when the owner assigns the job (`Scheduled`).
-- **Additional Enhancements:** Maintenance request photo attachments, browser E2E test automation (Playwright), and rent payment adjustment audit exports.
+1. **Online Tenant Portal (Direct Complaint Submission)**
+   - *Today:* Only owners and contractors can log in, so tenants have to call or message the owner to get a repair request added.
+   - *Planned:* Give each tenant their own login linked strictly to their apartment (`unit_id`), so residents can report repair issues themselves and track live progress (`Reported -> Triaged -> Scheduled -> Resolved`) without seeing other units.
+2. **Instant Complaint Notifications to Owners & Contractors (Email / WhatsApp)**
+   - *Today:* Owners and contractors see new requests when they open the dashboard.
+   - *Planned:* Automatically notify the Property Owner via email/WhatsApp as soon as a tenant raises a complaint, and notify the assigned Contractor as soon as the job is assigned to them.
+3. **Direct Overdue Rent Reminders to Tenants (Email / Phone / WhatsApp)**
+   - *Today:* Only the Property Owner sees the **Rent Alerts** badge when rent crosses the 5-day grace period.
+   - *Planned:* Save `tenant_email` and `tenant_phone` on each unit so RentFlow can send polite overdue rent reminders directly to tenants (using free SMTP email with owner `Reply-To`, plus 1-click WhatsApp links), while logging reminders per month so tenants are never spammed twice.
+4. **Additional Polish:** Repair photo attachments, automated browser E2E tests (Playwright), and `FULLTEXT` search indexing for larger portfolios.
 
 ---
 
